@@ -1,0 +1,25 @@
+# AI-Declared — plan directeur
+Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerciale.
+
+## Sources de référence
+- Certif-Scope : BACOUL/certif-scopev01, PR 108, branche refonte/conserver-site-existant-20261114 (WIP, non stabilisée).
+- Architecture internationale de Certif-Scope : fix/multilingual-fr-en-de-20261001.
+- Ancien questionnaire AI-Declared : BACOUL/ai-scope, branche v1, src/app/generate/page.tsx.
+- Ancien PDF : src/app/api/ai-declared/attestation/route.ts.
+- Ancien AI-Declared : préserver main et src/ jusqu'à la migration.
+
+## Ordre et portes de validation
+1. Base graphique : réutiliser les composants de Certif-Scope, identité et contenus propres ; maquette FR avant intégration du site complet.
+2. Inventaire de l'existant, routes et dépendances ; stabiliser une seule racine App Router ; comparer les versions stables et la PR 108 avant migration complète.
+3. Vérifier le droit applicable et les dates sur EUR-Lex et Commission ; établir une matrice rôle/système/contexte/article/exception avec sources et version. Aucun badge ni déclaration générale obligatoire présumé. L'article 50 est la cible initiale, sous réserve d'étude.
+4. Définir produit principal (dossier de transparence) et registre ultérieur ; valider prix et périmètre, tests utilisateurs.
+5. Adapter les sept étapes historiques, réponses inconnues/ambiguës, cas à orienter vers analyse spécialisée ; résultat gratuit sans fausse assurance.
+6. PDF propre, validation des données, génération serveur POST, intégrité/versionnage ; pas de réponses en URL, pas de transmission externe non validée. Page publique uniquement sur consentement explicite ; badge ne prouve pas la conformité.
+7. Stripe test, paiements/crédits idempotents, livraisons vérifiables ; clés, produits, webhooks, données et infrastructure distincts.
+8. Traductions FR/EN/DE, SEO, accessibilité, mentions légales et politique de confidentialité distinctes.
+9. Tests unitaires, intégration, navigateur, build, sécurité, validation juridique et recette finale. Déploiement production seulement après autorisation.
+ 
+## État
+- Branche de travail créée.
+- Composants d'accueil réutilisés ; migration complète, moteur, paiement et PDF non achevés.
+- Certif-Scope ne doit pas être modifié ; aucune donnée client ni secret à recopier.
