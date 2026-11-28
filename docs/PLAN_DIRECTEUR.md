@@ -29,3 +29,10 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] 24 cas de recette spécifiés : `docs/CAS_RECETTE_REGLEMENTAIRE.md`.
 - [ ] Relecture intégrale du texte authentique et des lignes directrices, inventaire exhaustif articles 2–6, cas limites et validation juridique.
 - [ ] Définir les livrables et le questionnaire conditionnel avant implémentation du moteur.
+
+## Cadrage produit V1 — 28/11/2026
+- [x] Spécification de travail : `docs/SPECIFICATION_PRODUIT_V1.md` (offre, diagnostic gratuit, limites, prix hypothétique, portes de validation).
+- [x] Spécification du PDF : `docs/SPECIFICATION_PDF.md` (structure, données, exemples, critères de test).
+- [ ] Valider demande et prix, revue juridique et cadrage des exceptions.
+- [ ] Concevoir questionnaire conditionnel et schéma de données, puis implémenter moteur et tests.
+- [ ] Générer maquette PDF réelle après validation de la structure. Aucun achat ouvert.
