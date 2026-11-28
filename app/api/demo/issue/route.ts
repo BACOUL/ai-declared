@@ -1,4 +1,4 @@
-import {issueLocalDemo,localDemoAllowed} from "../../_lib/local-issuance.mjs";
+import {issueLocalDemo,localDemoAllowed} from "../../../_lib/local-issuance.mjs";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer"};

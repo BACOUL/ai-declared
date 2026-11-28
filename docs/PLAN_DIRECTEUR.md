@@ -116,3 +116,6 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Vercel : preview du commit 94230591 READY ; CI npm ci échoue sur picomatch/lockfile, génération d’un lockfile synchronisé en CI avant installation propre (à reporter au dépôt).
 - [x] Route POST opt-in locale, validation serveur, rendu PDF + annexe par Chromium, QR et comparaison d’empreinte, téléchargement navigateur. Registre fictif local temporaire 1 h, pas de PDF conservé ; limite 30 références, génération en série. Pas de génération sur Vercel, aucune donnée réelle ni paiement.
 - [ ] Confirmer CI et test de navigation sur localhost, intégrer un moteur de rendu compatible hébergement et un registre PostgreSQL de test isolé, contrôle accès, cas longs, revue juridique. Étape 7 non terminée ; Stripe demeure en dernier.
+
+- [x] CI du commit 8b64c190 : tests PDF et registre réussis. Échec build identifié : chemin relatif de route POST incorrect. Correction de l'import et intégration du lockfile régénéré par CI (picomatch 4.0.7 racine, 2.3.2 pour dépendances historiques), contrôle de l'égalité avec l'artefact, retour à npm ci strict.
+- [ ] Confirmer compilation CI/Vercel du correctif et recette navigateur HTTP locale.
