@@ -49,7 +49,7 @@ export default function Home() {
             <h2 className="text-center text-3xl font-extrabold text-[#243E5A]">Offres envisagées</h2>
             <p className="mt-3 text-center text-slate-600">Tarifs et périmètre à valider. Aucun achat possible.</p>
             <div className="mt-8 grid gap-5 md:grid-cols-2">
-              <article className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-bold text-[#243E5A]">Dossier de transparence IA</h3><p className="mt-3 text-slate-600">Produit prioritaire : documentation des usages, obligations à examiner et mesures de transparence.</p><p className="mt-5 text-sm font-semibold text-[#243E5A]">En préparation</p></article>
+              <article className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-bold text-[#243E5A]">Déclaration de transparence IA</h3><p className="mt-3 text-slate-600">Produit prioritaire : documentation des usages, obligations à examiner et mesures de transparence.</p><p className="mt-5 text-sm font-semibold text-[#243E5A]">En préparation</p></article>
               <article className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-bold text-[#243E5A]">Registre des usages IA</h3><p className="mt-3 text-slate-600">Produit ultérieur : inventaire des systèmes et documentation des responsabilités.</p><p className="mt-5 text-sm font-semibold text-[#243E5A]">À étudier</p></article>
             </div>
           </div>

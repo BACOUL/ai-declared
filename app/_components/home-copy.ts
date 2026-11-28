@@ -28,7 +28,7 @@ export const FR_HOME_COPY = {
     "Évaluation de conformité des systèmes à haut risque",
     "Garantie de conformité à l’ensemble de l’AI Act"
   ],
-  "featuresEyebrow": "Dossier de transparence IA — projet",
+  "featuresEyebrow": "Déclaration de transparence IA — projet",
   "contents": "Ce que le dossier doit contenir",
   "featuresIntro": "Fonctionnalités envisagées, soumises à la validation réglementaire et technique.",
   "features": [

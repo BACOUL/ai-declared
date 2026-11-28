@@ -67,3 +67,6 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] V0.2 : attestation principale 2 pages, annexe opérationnelle distincte, modèle proche de la mise en page publique.
 - [ ] Rendu et inspection visuelle V0.2 avant validation. La CI V0.1 était verte mais le format rapport est écarté.
 - [ ] QR et signature réels, uniquement après implémentation du dispositif de vérification.
+
+- [x] V0.3 : contenu de la déclaration de transparence IA centré sur les mesures déclarées et références réglementaires ; schéma prototype de mesures, cas fictif et tests ajoutés.
+- [ ] Formulaire complémentaire de mesures, validation juridique et CI/rendu réel V0.3. Pas de vente.
