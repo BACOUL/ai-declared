@@ -27,6 +27,7 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
           node scripts/render-demo-pdf.mjs
+          node --test tests/local-issuance.test.mjs
       - name: Vérifier pagination et texte
         run: |
           pdf=artifacts/ai-declared/dossier-exemple.pdf

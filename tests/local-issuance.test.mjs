@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {issueLocalDemo,lookupLocal,localDemoAllowed} from "../app/_lib/local-issuance.mjs";
+import {sampleAnswers,sampleIdentity} from "../scripts/sample-document.mjs";
+import {IDENTITY_FIELDS} from "../app/_lib/identity.mjs";
+import {digestPdf} from "../app/_lib/verification.mjs";
+const identity=Object.fromEntries([...IDENTITY_FIELDS.map(f=>[f.key,sampleIdentity[f.key]]),["authorized",true],["confirmed",true]]);
+const input={identity,answers:sampleAnswers,declaredMeasures:sampleIdentity.declaredMeasures};
+test("local generation opt-in only",()=>{assert.equal(localDemoAllowed({NODE_ENV:"production",AI_DECLARED_LOCAL_DEMO:"1"}),false);assert.equal(localDemoAllowed({NODE_ENV:"development",AI_DECLARED_LOCAL_DEMO:"1"}),true);});
+test("reject non fictional identity",async()=>{await assert.rejects(issueLocalDemo({...input,identity:{...identity,organization:"Entreprise"}}));});
+test("real personalized PDF, annex, and verification",async()=>{const result=await issueLocalDemo(input,{now:new Date("2026-11-28T12:00:00Z")});const r=await lookupLocal(result.token);assert.equal(r.documentId,result.documentId);assert.equal(r.sha256,digestPdf(Buffer.from(result.pdf,"base64")));assert.ok(Buffer.from(result.annex,"base64").subarray(0,5).toString()==="%PDF-");assert.ok(!("declarant" in r));assert.equal(await lookupLocal("../"),null);});

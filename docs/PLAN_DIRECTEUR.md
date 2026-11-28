@@ -111,3 +111,8 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 ## Site — prévisualisation prioritaire
 - [x] Inspection Vercel : dernier aperçu READY au commit 15e337d ; déploiements ultérieurs ERROR. Erreur TS dans MeasuresForm (status spécifié deux fois) corrigée sur la branche de travail ; CI build ajoutée.
 - [ ] Confirmer compilation et nouveau preview READY, tester navigation mobile et desktop, remplacer la maquette HTML obsolète par le PDF réel de démonstration ; revoir contenu, design, parcours complet, langues et SEO. Paiement en dernier. Aucun déploiement production.
+
+## Étape 7 — délivrance locale sans paiement
+- [x] Vercel : preview du commit 94230591 READY ; CI npm ci échoue sur picomatch/lockfile, génération d’un lockfile synchronisé en CI avant installation propre (à reporter au dépôt).
+- [x] Route POST opt-in locale, validation serveur, rendu PDF + annexe par Chromium, QR et comparaison d’empreinte, téléchargement navigateur. Registre fictif local temporaire 1 h, pas de PDF conservé ; limite 30 références, génération en série. Pas de génération sur Vercel, aucune donnée réelle ni paiement.
+- [ ] Confirmer CI et test de navigation sur localhost, intégrer un moteur de rendu compatible hébergement et un registre PostgreSQL de test isolé, contrôle accès, cas longs, revue juridique. Étape 7 non terminée ; Stripe demeure en dernier.
