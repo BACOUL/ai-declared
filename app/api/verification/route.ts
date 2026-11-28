@@ -10,5 +10,5 @@ export async function GET(request:Request){
  if(process.env.NODE_ENV!=="development")return Response.json({status:"unavailable"},{status:503,headers});
  const token=new URL(request.url).searchParams.get("ref")||"";
  if(!TOKEN_PATTERN.test(token))return Response.json({status:"not_found"},{status:404,headers});
- try{const local=localDemoAllowed()?await lookupLocal(token):null;if(local)return Response.json(local,{headers});const record=JSON.parse(await readFile(resolve("artifacts/ai-declared/verification-demo.json"),"utf8"));const result=lookupDemo(record,token);if(!result)return Response.json({status:"not_found"},{status:404,headers});return Response.json(result,{headers});}catch{return Response.json({status:"unavailable"},{status:503,headers});}
+ try{const local=localDemoAllowed()?await lookupLocal(token):null;if(local)return Response.json(local,{headers});const record=JSON.parse(await readFile(resolve("artifacts/ai-declared/verification-demo.json"),"utf8"));const result=lookupDemo(record,token);if(!result)return Response.json({status:"not_found"},{status:404,headers});return Response.json(result,{headers});}catch(error){if((error as NodeJS.ErrnoException).code==="ENOENT")return Response.json({status:"not_found"},{status:404,headers});return Response.json({status:"unavailable"},{status:503,headers});}
 }

@@ -119,3 +119,6 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 
 - [x] CI du commit 8b64c190 : tests PDF et registre réussis. Échec build identifié : chemin relatif de route POST incorrect. Correction de l'import et intégration du lockfile régénéré par CI (picomatch 4.0.7 racine, 2.3.2 pour dépendances historiques), contrôle de l'égalité avec l'artefact, retour à npm ci strict.
 - [ ] Confirmer compilation CI/Vercel du correctif et recette navigateur HTTP locale.
+
+- [x] Correctif b74662e : CI PDF et PostgreSQL réussies. Ajout d'une recette HTTP avec vraie instance Next (production verrouillée, développement local avec données fictives, génération PDF et annexe, vérification QR/SHA-256, absence de données privées dans la réponse, cas invalides). Référence inconnue sans registre exemple retourne 404.
+- [ ] Confirmer exécution de la nouvelle recette HTTP et compilation Vercel. Ce test n'active aucun service hébergé.
