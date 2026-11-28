@@ -38,7 +38,7 @@ Sources S1–S2, S5, S7–S8.
 ## Matrice article 50
 | ID | Acteur / condition | Action | Exceptions / escalade | Preuve utile (recommandation documentaire, pas obligation autonome) |
 |---|---|---|---|---|
-| T50-1 | Fournisseur, système conçu pour interaction directe et bidirectionnelle avec personnes physiques | Information de la nature IA, dès première interaction | Caractère évident apprécié selon public et contexte ; exception légale pénale à examiner ; doute = revue | Capture de l'interface et version du message, scénario d'essai |
+| T50-1 | Fournisseur, système conçu pour interaction directe et bidirectionnelle avec personnes physiques | Information de la nature IA, dès première interaction | Caractère évident apprécié selon public et contexte ; exception légale pénale avec garanties, sauf systèmes accessibles au public pour signaler une infraction ; doute = revue | Capture de l'interface et version du message, scénario d'essai |
 | T50-2 | Fournisseur, système générant/modifiant des contenus synthétiques audio/image/vidéo/texte | Marquage détectable par machine, efficacité et interopérabilité | Édition standard ou modification non substantielle ; exclusions et cas B2B/industriels étroits selon lignes directrices ; exception pénale ; transition ciblée jusqu'au 02/12/2026 | Documentation technique, tests de détection, limites, version, date de mise sur marché |
 | T50-3 | Déployeur, reconnaissance des émotions ou catégorisation biométrique | Information des personnes exposées ; traitement des données selon droit applicable | Licéité art. 5 d'abord ; exception pénale strictement encadrée ; revue spécialisée | Notice au point d'exposition, date, procédure |
 | T50-4A | Déployeur, image/audio/vidéo artificielle assimilable à hypertrucage | Signalement perceptible de l'origine artificielle | Œuvre manifestement artistique/satirique/fictionnelle : modalités adaptées, pas dispense totale ; exception pénale | Exemple de mention, emplacement, capture, vérification à première exposition |
@@ -46,6 +46,8 @@ Sources S1–S2, S5, S7–S8.
 | T50-5 | Acteurs concernés par obligations d'information | Information claire, distinguable, accessible, au plus tard à première interaction/exposition | Ne pas substituer une page générique au signalement contextuel | Capture, test accessibilité, canal et emplacement |
 | T50-7 | Fournisseurs/déployeurs concernés par art. 50(2)/(4) | Code de bonnes pratiques volontaire ou moyens alternatifs adéquats | Ne pas présenter adhésion comme obligatoire ni signer à la place du client | Méthode choisie et éléments justificatifs |
 Sources S3–S5, S9. Un déployeur d'un chatbot tiers n'est pas automatiquement fournisseur ; vérifier rôle contractuel et intégration. Le marquage machine du fournisseur ne remplace pas le signalement humain du déployeur. Les obligations peuvent se cumuler. Pas de badge général exigé.
+
+T50-6 : les autres exigences du chapitre III et les obligations de transparence nationales/UE demeurent applicables ; aucune exclusivité du dossier. Les paragraphes 1 à 7 de l’article 50 et le texte amendé de l’article 4 ont été relus intégralement sur le Service Desk officiel. Art. 4 : inclure également les autres personnes agissant pour le compte de l’organisation, adapter les mesures aux connaissances, expériences et populations concernées.
 
 ## Statuts du futur moteur
 - applicable, non_applicable, indetermine, revue_specialisee, hors_perimetre, transition.
