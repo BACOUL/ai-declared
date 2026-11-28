@@ -1,0 +1,18 @@
+import {readFile,mkdir,writeFile,stat} from "node:fs/promises";
+import {resolve} from "node:path";
+import {spawnSync} from "node:child_process";
+import {buildDraft} from "../app/_lib/document-renderer.mjs";
+import {sampleAnswers,sampleIdentity} from "./sample-document.mjs";
+const dir=resolve("artifacts/ai-declared");
+await mkdir(dir,{recursive:true});
+const logoDataUrl="data:image/png;base64,"+(await readFile(new URL("../public/logo.png",import.meta.url))).toString("base64");
+const draft=buildDraft({...sampleIdentity,answers:sampleAnswers,logoDataUrl});
+const htmlPath=resolve(dir,"dossier-exemple.html"),pdfPath=resolve(dir,"dossier-exemple.pdf");
+await writeFile(htmlPath,draft.html);
+const chrome=process.env.CHROME_BIN||"chromium";
+const r=spawnSync(chrome,["--headless","--disable-gpu","--disable-background-networking","--disable-component-update","--no-first-run","--no-pdf-header-footer","--host-resolver-rules=MAP * ~NOTFOUND","--print-to-pdf="+pdfPath,"file://"+htmlPath],{encoding:"utf8",timeout:60000});
+if(r.error||r.status!==0)throw new Error("Échec du rendu Chromium : "+(r.error?.message||r.status));
+const bytes=(await stat(pdfPath)).size;
+if(bytes<10000)throw new Error("PDF anormalement petit");
+await writeFile(resolve(dir,"metadata.json"),JSON.stringify({expectedPages:draft.pageCount,pdfBytes:bytes,templateVersion:"ad-pdf-0.1"},null,2));
+console.log("PDF exemple généré : "+pdfPath+" ("+draft.pageCount+" pages attendues)");

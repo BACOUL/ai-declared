@@ -55,3 +55,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Questionnaire v0.2 : sorties synthétiques et dates des contenus ; transition limitée aux systèmes mis sur le marché avant le 02/08/2026.
 - [ ] Revue juridique exhaustive, couverture des 24 scénarios historiques (certains uniquement partiels), vérification compilation/CI et tests navigateur.
 - [ ] Validation serveur, dossier PDF dynamique et paiement après les portes de validation.
+
+## Génération documentaire — 28/11/2026
+- [x] Gabarit HTML dynamique FR alimenté par le moteur, logo historique embarqué, pagination par sections.
+- [x] Script de rendu Chromium et tests de sécurité/structure, fixture fictive uniquement.
+- [ ] Exécuter le rendu réel, vérifier le nombre de pages et inspecter les images (CI prévue), puis adapter aux cas longs.
+- [ ] Valider infrastructure de génération serveur, champs payants, signature, accès privé, traductions et revue juridique. Aucun endpoint commercial ouvert.

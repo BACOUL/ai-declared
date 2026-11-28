@@ -1,0 +1,2 @@
+export const sampleAnswers={scope:"yes",system:"yes",role:"provider",prohibited:"no",highRisk:"no",interaction:"yes",obvious:"no",synthetic:"yes",outputScope:"yes",editingOnly:"no",marketDate:"before",biometric:"no",special:"no",literacy:"partial"};
+export const sampleIdentity={organization:"Société Exemple (fictive)",system:"Assistant web — version 1.0",country:"France",purpose:"Assistant conversationnel pour les visiteurs du site.",documentId:"AD-DEMO-2026-001",issuedDate:"2026-11-28"};
