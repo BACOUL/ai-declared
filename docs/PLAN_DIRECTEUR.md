@@ -133,3 +133,5 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Benchmark public initial et critères mesurables : docs/QUALITE_INTERNATIONALE.md. Diagnostic gratuit non différenciant ; priorité au document et à la simplicité.
 - [x] Vitrine recentrée (besoins clients, trois livrables, confiance), spécimen issu du gabarit intégré dans l'accueil et page produit, navigation et focus améliorés.
 - [ ] Confirmer compilation, preview et recette navigateur ; audit visuel, téléchargement PDF réel, délivrance hébergée, test utilisateurs, accessibilité et performance, traductions, juridique/contact/SEO. Les critères ne sont pas encore atteints. Paiement en dernier.
+
+- [x] Ajout de contrôles HTTP des 17 routes, spécimen courant, 404 et non-indexation ; correction du titre mobile. Recette automatisée à confirmer. Les tests navigateur visuels restent à faire.

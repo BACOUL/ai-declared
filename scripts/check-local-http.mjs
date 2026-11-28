@@ -19,6 +19,12 @@ async function run(mode,check){
 }
 function issue(body=input,extra={}){return fetch(origin+"/api/demo/issue",{method:"POST",headers:{...headers,...extra},body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});}
 await run("start",async()=>{
+ const pages=["/","/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification"];
+ for(const path of pages){const response=await fetch(origin+path);assert.equal(response.status,200,"Page "+path);const html=await response.text();assert.ok(html.includes("AI-Declared")||html.includes("AI Declared"),"Marque "+path);assert.match(html,/<meta name="robots" content="noindex, nofollow"/,"Indexation bloquée "+path);}
+ const specimen=await fetch(origin+"/api/demo/sample");assert.equal(specimen.status,200);assert.match(specimen.headers.get("content-type")||"",/text\/html/);const specimenHtml=await specimen.text();assert.match(specimenHtml,/DÉCLARATION DE TRANSPARENCE IA/);assert.match(specimenHtml,/EXEMPLE NON VALABLE/);assert.ok(specimenHtml.includes("AD-DEMO-2026-001"));
+ assert.equal((await fetch(origin+"/fr/page-qui-n-existe-pas")).status,404);
+ console.log("17 pages, spécimen actuel, non-indexation et page 404 : OK");
+
  assert.equal((await issue()).status,503,"Production : génération interdite, même avec activation locale");
  assert.equal((await fetch(origin+"/api/verification?ref="+"a".repeat(48))).status,503);
  console.log("Verrouillage production : OK");
