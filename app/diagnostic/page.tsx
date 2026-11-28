@@ -32,7 +32,7 @@ export default function Diagnostic(){
    <div className="flex items-center justify-between gap-4"><a href="/" aria-label="Retour à l’accueil"><Image src="/logo.png" width={1092} height={371} alt="AI Declared" className="h-auto w-40"/></a><span className="text-sm text-slate-600">Version de travail</span></div>
    <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
     <p className="text-xs font-bold uppercase tracking-wider text-[#243E5A]">Diagnostic gratuit · Prototype</p>
-    <p className="mt-3 text-sm text-slate-600">Aucun compte, paiement ou nom d’entreprise. Les réponses restent dans cet écran jusqu’à sa fermeture ou réinitialisation. Ce prototype propose une orientation réglementaire non validée ; il ne détermine pas la conformité.</p>
+    <p className="mt-3 text-sm text-slate-600">Aucun compte, paiement ou nom d’entreprise. Les réponses restent dans cet écran jusqu’à sa fermeture ou réinitialisation, sauf demande explicite de génération dans le prototype local. Utilisez exclusivement des données fictives. Ce prototype propose une orientation réglementaire non validée ; il ne détermine pas la conformité.</p>
     {current ? <form onSubmit={e=>{e.preventDefault();advance();}} className="mt-8">
      <p className="text-sm font-semibold text-[#243E5A]">Question {history.length} · {current.section}</p>
      <h1 ref={heading} tabIndex={-1} className="mt-3 text-2xl font-extrabold text-[#243E5A] outline-none md:text-3xl">{current.label}</h1>
