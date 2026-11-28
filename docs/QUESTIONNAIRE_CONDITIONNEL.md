@@ -2,7 +2,7 @@
 28/11/2026 — prototype de collecte uniquement. Référentiel et moteur juridique non validés.
 ## Parcours
 Une question par écran, pas de formulaire interminable. Aucune identité ni carte avant le diagnostic. Un seul système et contexte par parcours ; les usages multiples nécessitent un autre dossier ou une analyse spécialisée.
-Les 18 questions possibles sont réparties entre périmètre, rôle, situations sensibles, usages, transparence, documentation. Le chemin interne simple compte 9 réponses ; les branches génératives, publication et exceptions n'apparaissent que si pertinentes. Durée réelle à mesurer.
+Les 18 questions possibles sont réparties entre périmètre, rôle, situations sensibles, usages, transparence, documentation. Le chemin interne simple compte 10 réponses ; les branches génératives, publication et exceptions n'apparaissent que si pertinentes. Durée réelle à mesurer.
 Les réponses « inconnues » sont distinctes des réponses négatives. Retour arrière supprime les réponses ultérieures, évitant les données obsolètes. Les alertes de champ, rôle, pratiques sensibles, haut risque, biométrie et exceptions orientent gratuitement vers une analyse. Les questions de tri sont non exhaustives et ne démontrent pas la licéité.
 ## Schéma
 Record questionId → valeur autorisée, version ad-intake-0.1. Contrôles de valeurs et progression dans intake.mjs. Les réponses restent en mémoire React, sans URL, localStorage, requête métier ni envoi externe. Aucun paiement autorisé. Le futur serveur devra valider son propre schéma et ne jamais faire confiance au résultat client.
