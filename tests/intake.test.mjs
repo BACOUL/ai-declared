@@ -10,8 +10,8 @@ test("high risk stops",()=>assert.ok((()=>gate({...base,highRisk:"unknown"})==="
 test("biometric stops",()=>assert.ok((()=>gate({...base,biometric:"yes"})==="biometric_review")()));
 test("deployer skips provider questions",()=>assert.ok((()=>!visibleQuestions({...base,interaction:"yes",synthetic:"yes"}).some(q=>["obvious","editingOnly","marketDate"].includes(q.id)))()));
 test("provider skips deployer questions",()=>assert.ok((()=>!visibleQuestions({...base,role:"provider",synthetic:"yes"}).some(q=>["deepfake","publicText"].includes(q.id)))()));
-test("both roles include both paths",()=>assert.ok((()=>["obvious","editingOnly","marketDate","deepfake","publicText"].every(id=>visibleQuestions({...base,role:"both",interaction:"yes",synthetic:"yes",editingOnly:"no"}).some(q=>q.id===id)))()));
-test("editing excludes date",()=>assert.ok((()=>!visibleQuestions({...base,role:"provider",synthetic:"yes",editingOnly:"yes"}).some(q=>q.id==="marketDate"))()));
+test("both roles include both paths",()=>assert.ok((()=>["obvious","editingOnly","marketDate","deepfake","publicText"].every(id=>visibleQuestions({...base,role:"both",interaction:"yes",synthetic:"yes",editingOnly:"no",outputScope:"yes"}).some(q=>q.id===id)))()));
+test("editing excludes date",()=>assert.ok((()=>!visibleQuestions({...base,role:"provider",synthetic:"yes",editingOnly:"yes",outputScope:"yes"}).some(q=>q.id==="marketDate"))()));
 test("public text asks both exception conditions",()=>assert.ok((()=>["humanReview","editorial"].every(id=>visibleQuestions({...base,synthetic:"yes",publicText:"yes"}).some(q=>q.id===id)))()));
 test("no synthetic skips publication",()=>assert.ok((()=>!visibleQuestions({...base,synthetic:"no"}).some(q=>["deepfake","publicText"].includes(q.id)))()));
 test("unknown synthetic does not skip deployer path",()=>assert.ok((()=>visibleQuestions({...base,synthetic:"unknown"}).some(q=>q.id==="publicText"))()));

@@ -10,3 +10,6 @@ Record questionId → valeur autorisée, version ad-intake-0.1. Contrôles de va
 Établir le moteur article par article à partir du texte applicable vérifié : statut par obligation, raison, hypothèses, exception, source et date ; séparer mise en œuvre déclarée. Ajouter ensuite les champs payants (organisation, système/version, preuves et confirmation), uniquement pour un périmètre validé. Les cas de revue ne doivent pas être convertis en autorisation d'achat.
 ## Tests
 20 assertions de logique de parcours exécutées sur les mêmes fonctions que celles exportées dans intake.mjs ; fichier node:test enregistré pour répétition. Ce ne sont pas les 24 cas de recette juridique, ni des tests navigateur, TypeScript ou build. Aucun lancement.
+
+## V0.2 — 28/11/2026
+20 questions possibles ; chemin simple toujours 10. Ajout du type de sortie synthétique et de l'antériorité des contenus publiés. Le délai transitoire vise la mise sur le marché, pas toute mise en service. Les 20 tests historiques sont à réexécuter en CI après adaptation aux nouvelles branches.

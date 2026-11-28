@@ -48,3 +48,10 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Schéma versionné et branchement, 20 assertions de logique exécutées ; tests Node enregistrés.
 - [ ] Vérification exhaustive du référentiel puis moteur article par article et 24 cas de recette juridique.
 - [ ] Tests navigateur, compilation, mesure de durée et validation juridique ; aucun achat ouvert.
+
+## Moteur réglementaire — 28/11/2026
+- [x] Prototype déterministe articles 4 et 50, statut par obligation et source, intégré à l'écran gratuit.
+- [x] 34 assertions du moteur exécutées dans l'environnement de travail ; tests Node enregistrés (non exécutés via CI).
+- [x] Questionnaire v0.2 : sorties synthétiques et dates des contenus ; transition limitée aux systèmes mis sur le marché avant le 02/08/2026.
+- [ ] Revue juridique exhaustive, couverture des 24 scénarios historiques (certains uniquement partiels), vérification compilation/CI et tests navigateur.
+- [ ] Validation serveur, dossier PDF dynamique et paiement après les portes de validation.

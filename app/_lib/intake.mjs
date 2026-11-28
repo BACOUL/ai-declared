@@ -1,6 +1,6 @@
-// Prototype de collecte, pas un moteur juridique. Aucun paiement autorisé.
-export const QUESTIONNAIRE_VERSION = 'ad-intake-0.1';
-export const questions = [
+// Prototype, aucun paiement.
+export const QUESTIONNAIRE_VERSION='ad-intake-0.2';
+export const questions=[
   {
     "id": "scope",
     "section": "Périmètre",
@@ -186,10 +186,10 @@ export const questions = [
     "when": {}
   },
   {
-    "id": "editingOnly",
+    "id": "outputScope",
     "section": "Transparence",
-    "label": "La fonction est-elle limitée à de l’édition standard ou à des modifications non substantielles ?",
-    "help": "Si plusieurs fonctionnalités existent ou que la modification est difficile à apprécier, choisissez « Je ne sais pas ».",
+    "label": "Les sorties concernées sont-elles des contenus synthétiques destinés à être exposés à des personnes ?",
+    "help": "Code source, séquences courtes, sorties exclusivement machine-à-machine, boucles industrielles fermées et certaines exceptions B2B requièrent un examen spécifique. Choisissez « Non » ou « Je ne sais pas » si le cas n’est pas clairement couvert.",
     "options": [
       {
         "value": "yes",
@@ -215,10 +215,42 @@ export const questions = [
     }
   },
   {
+    "id": "editingOnly",
+    "section": "Transparence",
+    "label": "La fonction est-elle limitée à de l’édition standard ou à des modifications non substantielles ?",
+    "help": "L'exception concerne uniquement la mise en forme standard ou les modifications non substantielles des données ou de leur sens. Si plusieurs fonctions existent ou si vous hésitez, choisissez « Je ne sais pas ».",
+    "options": [
+      {
+        "value": "yes",
+        "label": "Oui"
+      },
+      {
+        "value": "no",
+        "label": "Non"
+      },
+      {
+        "value": "unknown",
+        "label": "Je ne sais pas"
+      }
+    ],
+    "when": {
+      "synthetic": [
+        "yes"
+      ],
+      "role": [
+        "provider",
+        "both"
+      ],
+      "outputScope": [
+        "yes"
+      ]
+    }
+  },
+  {
     "id": "marketDate",
     "section": "Transparence",
-    "label": "Quand le système génératif concerné a-t-il été mis sur le marché ou en service ?",
-    "help": "Indiquez la période concernant ce système, pas simplement la date de création de votre entreprise.",
+    "label": "Quand ce système a-t-il été mis sur le marché ?",
+    "help": "Le délai transitoire vise les systèmes mis sur le marché avant le 2 août 2026. Si le système a seulement été mis en service pour un usage propre, ou si la situation est incertaine, choisissez la troisième réponse.",
     "options": [
       {
         "value": "before",
@@ -230,7 +262,7 @@ export const questions = [
       },
       {
         "value": "unknown",
-        "label": "Date inconnue ou situation complexe"
+        "label": "Inconnu, usage propre ou situation particulière"
       }
     ],
     "when": {
@@ -244,6 +276,9 @@ export const questions = [
       "editingOnly": [
         "no",
         "unknown"
+      ],
+      "outputScope": [
+        "yes"
       ]
     }
   },
@@ -271,8 +306,8 @@ export const questions = [
   {
     "id": "deepfake",
     "section": "Transparence",
-    "label": "Diffusez-vous des images, vidéos ou sons générés ou manipulés pouvant sembler authentiques ?",
-    "help": "Par exemple des représentations artificielles de personnes, objets, lieux ou événements. Le caractère artistique ou satirique peut influer sur les modalités.",
+    "label": "Exposez-vous des personnes à des contenus audio, image ou vidéo artificiels ressemblant à des personnes, objets, lieux, entités ou événements existants et pouvant passer à tort pour authentiques ?",
+    "help": "Les trois critères doivent être examinés ensemble ; en cas de doute, choisissez « Je ne sais pas ».",
     "options": [
       {
         "value": "yes",
@@ -404,6 +439,27 @@ export const questions = [
     }
   },
   {
+    "id": "recentContent",
+    "section": "Transparence",
+    "label": "Les contenus concernés ont-ils tous été générés ou manipulés à partir du 2 août 2026 ?",
+    "help": "Le signalement n'est pas exigé rétroactivement pour les contenus générés auparavant. En cas de mélange de périodes, séparez les contextes ou choisissez « Je ne sais pas ».",
+    "options": [
+      {
+        "value": "yes",
+        "label": "Oui, tous à partir du 2 août 2026"
+      },
+      {
+        "value": "no",
+        "label": "Non, tous avant cette date"
+      },
+      {
+        "value": "unknown",
+        "label": "Périodes mixtes ou inconnues"
+      }
+    ],
+    "when": {}
+  },
+  {
     "id": "special",
     "section": "Transparence",
     "label": "Votre usage relève-t-il d’une exception, d’un régime sectoriel ou d’un contexte juridique particulier ?",
@@ -450,12 +506,14 @@ export const questions = [
     "when": {}
   }
 ];
-export function gate(answers){if(answers.scope&&answers.scope!=="yes")return "scope_review";if(answers.system&&answers.system!=="yes")return "system_review";if(answers.role&&["other","unknown"].includes(answers.role))return "role_review";if(answers.prohibited&&answers.prohibited!=="no")return "sensitive_review";if(answers.highRisk&&answers.highRisk!=="no")return "risk_review";if(answers.biometric&&answers.biometric!=="no")return "biometric_review";if(answers.special&&answers.special!=="no")return "exception_review";return null;}
+export function gate(a){if(a.scope&&a.scope!=="yes")return "scope_review";if(a.system&&a.system!=="yes")return "system_review";if(a.role&&["other","unknown"].includes(a.role))return "role_review";if(a.prohibited&&a.prohibited!=="no")return "sensitive_review";if(a.highRisk&&a.highRisk!=="no")return "risk_review";if(a.biometric&&a.biometric!=="no")return "biometric_review";if(a.special&&a.special!=="no")return "exception_review";return null;}
 
-export function visibleQuestions(answers){return questions.filter(q=>Object.entries(q.when).every(([key,values])=>values.includes(answers[key])));}
+export function visibleQuestions(a){return questions.filter(q=>(q.id!=="recentContent"||a.deepfake==="yes"||a.publicText==="yes")&&Object.entries(q.when).every(([key,values])=>values.includes(a[key])));}
 
-export function nextQuestion(answers){if(gate(answers))return null;return visibleQuestions(answers).find(q=>!q.options.some(o=>o.value===answers[q.id]))??null;}
+export function nextQuestion(a){if(gate(a))return null;return visibleQuestions(a).find(q=>!q.options.some(o=>o.value===a[q.id]))??null;}
 
-export function applyAnswer(answers,id,value){const current=nextQuestion(answers);if(!current||current.id!==id||!current.options.some(o=>o.value===value))throw new Error("Réponse inattendue");return {...answers,[id]:value};}
+export function applyAnswer(a,id,value){const q=nextQuestion(a);if(!q||q.id!==id||!q.options.some(o=>o.value===value))throw new Error("Réponse inattendue");return {...a,[id]:value};}
 
-export function orientation(answers){const reason=gate(answers);if(reason)return {kind:"review",reason,canPurchase:false};if(nextQuestion(answers))return {kind:"incomplete",reason:null,canPurchase:false};return {kind:Object.values(answers).includes("unknown")?"clarify":"collected",reason:null,canPurchase:false};}
+export function orientation(a){const reason=gate(a);if(reason)return {kind:"review",reason,canPurchase:false};if(nextQuestion(a))return {kind:"incomplete",reason:null,canPurchase:false};return {kind:Object.values(a).includes("unknown")?"clarify":"collected",reason:null,canPurchase:false};}
+
+export function validateAnswers(input){if(!input||typeof input!=="object"||Array.isArray(input))throw new Error("Réponses invalides");let a={};let q;while((q=nextQuestion(a))&&Object.prototype.hasOwnProperty.call(input,q.id)){a=applyAnswer(a,q.id,input[q.id]);}if(Object.keys(input).length!==Object.keys(a).length)throw new Error("Réponses hors parcours");return a;}
