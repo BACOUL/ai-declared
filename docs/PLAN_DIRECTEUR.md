@@ -122,3 +122,8 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 
 - [x] Correctif b74662e : CI PDF et PostgreSQL réussies. Ajout d'une recette HTTP avec vraie instance Next (production verrouillée, développement local avec données fictives, génération PDF et annexe, vérification QR/SHA-256, absence de données privées dans la réponse, cas invalides). Référence inconnue sans registre exemple retourne 404.
 - [ ] Confirmer exécution de la nouvelle recette HTTP et compilation Vercel. Ce test n'active aucun service hébergé.
+
+## Étape 8 — architecture commerciale anticipée, demande utilisateur
+- Référence : Certif-Scope branche stable fix/multilingual-fr-en-de-20261001, src/lib/site-locales.ts, src/app/client-layout.tsx, pages product/contact/legal. Étape 7 reste ouverte (délivrance hébergée et vérification en ligne). Aucun paiement.
+- [x] En-tête et pied de page communs, menu mobile avec fermeture et navigation, routes FR produit, réglementation, méthodologie, limites, offre, FAQ, à propos, contact, mentions légales, confidentialité, cookies, traitement, conditions ; page 404 et robots bloqués. Spécimen HTML issu du vrai gabarit, pas une ancienne maquette. Navigation interne revue.
+- [ ] Vérifier CI/build et aperçu, tests navigateur mobile/desktop (menu, focus, largeur, liens, accessibilité), intégrer PDF exemple réel en téléchargement, visuels produit, harmoniser pages et copies, simplifier diagnostic, traductions EN/DE, SEO et métadonnées définitives ; valider coordonnées et textes juridiques, données/hébergement, contact réel. Pas de coordonnées inventées ni promesses de conformité. Paiement en dernier, production après accord.

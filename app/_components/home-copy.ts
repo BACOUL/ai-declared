@@ -5,7 +5,7 @@ export const FR_HOME_COPY = {
   "heroSecond": "préparez vos obligations.",
   "description": "AI-Declared prépare une solution documentaire pour les entreprises : identifier les usages de l’IA, examiner les obligations applicables et réunir les informations utiles aux clients et partenaires.",
   "generate": "Découvrir le diagnostic",
-  "sample": "Voir le document envisagé",
+  "sample": "Voir la déclaration",
   "badges": [
     "Règlement (UE) 2024/1689",
     "Documentation déclarative",
@@ -50,7 +50,7 @@ export const FR_HOME_COPY = {
     {
       "id": "04",
       "title": "Document professionnel",
-      "text": "Rapport PDF versionné et mécanisme de vérification d’intégrité envisagé."
+      "text": "Déclaration principale et annexe distincte, avec vérification d’intégrité en test."
     }
   ],
   "clarification": "Limites du document",
@@ -115,13 +115,13 @@ export const FR_HOME_COPY = {
   "privacyLink": "Confidentialité",
   "backTop": "Retour en haut",
   "links": {
-    "generate": "#diagnostic",
-    "sample": "#document",
-    "methodology": "#reglementation",
+    "generate": "/fr/diagnostic",
+    "sample": "/fr/product",
+    "methodology": "/fr/methodologie",
     "guide": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
-    "pricing": "#tarifs",
-    "verify": "#verification",
-    "privacy": "#confidentialite"
+    "pricing": "/fr/pricing",
+    "verify": "/verification",
+    "privacy": "/fr/privacy"
   }
 };
 export type HomeContent = typeof FR_HOME_COPY;

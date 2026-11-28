@@ -1,6 +1,5 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
-import Image from "next/image";
 import {applyAnswer,nextQuestion,orientation,questions,QUESTIONNAIRE_VERSION,type Answers} from "../_lib/intake.mjs";
 
 import {evaluate} from "../_lib/regulatory.mjs";
@@ -27,9 +26,9 @@ export default function Diagnostic(){
  useEffect(()=>{setSelected("");heading.current?.focus();},[history]);
  function advance(){if(!current||!selected)return;setHistory(old=>[...old,applyAnswer(old[old.length-1],current.id,selected)]);}
  function back(){setHistory(old=>old.length>1?old.slice(0,-1):old);}
- return <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 md:py-14">
+ return <main id="main-content" className="min-h-screen bg-[#F8FAFC] px-4 py-8 md:py-14">
   <div className="mx-auto max-w-3xl">
-   <div className="flex items-center justify-between gap-4"><a href="/" aria-label="Retour à l’accueil"><Image src="/logo.png" width={1092} height={371} alt="AI Declared" className="h-auto w-40"/></a><span className="text-sm text-slate-600">Version de travail</span></div>
+   <div className="text-sm text-slate-600"><a href="/fr" className="underline">Accueil</a> / Diagnostic gratuit</div>
    <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
     <p className="text-xs font-bold uppercase tracking-wider text-[#243E5A]">Diagnostic gratuit · Prototype</p>
     <p className="mt-3 text-sm text-slate-600">Aucun compte, paiement ou nom d’entreprise. Les réponses restent dans cet écran jusqu’à sa fermeture ou réinitialisation, sauf demande explicite de génération dans le prototype local. Utilisez exclusivement des données fictives. Ce prototype propose une orientation réglementaire non validée ; il ne détermine pas la conformité.</p>

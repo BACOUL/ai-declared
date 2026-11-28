@@ -12,7 +12,7 @@ function HeroVisual({ copy }: { copy: HomeContent }) {
         <Image src="/logo.png" alt="AI Declared" width={1092} height={371} className="h-auto w-40" />
         <p className="mt-1 text-xs uppercase tracking-wider text-slate-500">Maquette — non délivrée</p>
       </div>
-      <h2 className="mt-6 text-2xl font-bold text-[#243E5A]">Dossier de transparence IA</h2>
+      <h2 className="mt-6 text-2xl font-bold text-[#243E5A]">Déclaration de transparence IA</h2>
       <p className="mt-2 text-sm text-slate-600">{copy.featuresEyebrow}</p>
       <ol className="mt-6 space-y-4">
         {copy.features.map(item => <li key={item.id} className="border-b border-slate-200 pb-3 text-sm text-slate-700"><span className="mr-3 font-bold text-[#243E5A]">{item.id}</span>{item.title}</li>)}

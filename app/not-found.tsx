@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <main id="main-content" className="mx-auto max-w-3xl px-6 py-20"><h1 className="text-3xl font-bold text-[#243E5A]">Page introuvable</h1><p className="mt-4 text-slate-600">Cette page n’existe pas ou a été déplacée.</p><Link href="/fr" className="mt-6 inline-block rounded-lg bg-[#243E5A] px-5 py-3 text-white">Retour à l’accueil</Link></main>;}
