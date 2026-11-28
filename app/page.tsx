@@ -32,7 +32,8 @@ export default function Home() {
         <section id="diagnostic" className="bg-[#F8FAFC] py-12">
           <div className="mx-auto max-w-5xl px-6">
             <h2 className="text-3xl font-extrabold text-[#243E5A]">Diagnostic gratuit — en préparation</h2>
-            <p className="mt-4 text-slate-700">Le futur parcours commencera par quelques questions sur votre rôle, votre système et son contexte d’utilisation. Le diagnostic n’est pas encore ouvert : aucun résultat réglementaire n’est délivré dans cette version.</p>
+            <p className="mt-4 text-slate-700">Le prototype vous propose un questionnaire conditionnel sur votre rôle, votre système et son contexte d’utilisation. Aucun résultat réglementaire définitif n’est délivré dans cette version.</p>
+            <a href="/fr/diagnostic" className="mt-5 inline-block rounded-lg bg-[#243E5A] px-5 py-3 font-semibold text-white">Essayer le questionnaire — prototype</a>
           </div>
         </section>
         <section id="document" className="mx-auto max-w-5xl px-6 py-12">
@@ -57,7 +58,7 @@ export default function Home() {
         <FinalCTA copy={FR_HOME_COPY} />
         <section className="mx-auto max-w-5xl px-6 py-10 text-sm text-slate-600">
           <h2 id="verification" className="text-lg font-bold text-[#243E5A]">Vérification des documents</h2><p className="mt-2">Le mécanisme de vérification est en préparation. Aucun document n’est délivré.</p>
-          <h2 id="confidentialite" className="mt-6 text-lg font-bold text-[#243E5A]">Confidentialité</h2><p className="mt-2">Cette maquette ne collecte aucune réponse au questionnaire et ne comporte aucun paiement. Les conditions de traitement des futures données devront être validées avant l’ouverture du service.</p>
+          <h2 id="confidentialite" className="mt-6 text-lg font-bold text-[#243E5A]">Confidentialité</h2><p className="mt-2">Le prototype conserve les réponses uniquement dans la mémoire de l’écran ; aucun envoi de réponses ni paiement n’est intégré. Les conditions de traitement des futures données devront être validées avant l’ouverture du service.</p>
         </section>
       </main>
       <footer className="border-t border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-600">AI-Declared — version de travail non commerciale. Non certification officielle.</footer>

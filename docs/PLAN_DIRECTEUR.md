@@ -42,3 +42,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Palette historique réappliquée : #243E5A, #5F86B3, #F8FAFC.
 - [x] Structure visuelle du modèle PDF Certif-Scope étudiée et maquette HTML imprimable ajoutée.
 - [ ] Rendu PDF réel, contrôle visuel des quatre pages, adaptation dynamique, traduction et vérification cryptographique.
+
+## Questionnaire conditionnel — 28/11/2026
+- [x] Prototype FR à /fr/diagnostic, collecte sans compte ni paiement.
+- [x] Schéma versionné et branchement, 20 assertions de logique exécutées ; tests Node enregistrés.
+- [ ] Vérification exhaustive du référentiel puis moteur article par article et 24 cas de recette juridique.
+- [ ] Tests navigateur, compilation, mesure de durée et validation juridique ; aucun achat ouvert.

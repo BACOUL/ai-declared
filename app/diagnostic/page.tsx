@@ -1,0 +1,52 @@
+"use client";
+import {useState,useEffect,useRef} from "react";
+import Image from "next/image";
+import {applyAnswer,nextQuestion,orientation,questions,QUESTIONNAIRE_VERSION,type Answers} from "../_lib/intake.mjs";
+
+const reasons:Record<string,string> = {
+ scope_review:"Le champ territorial ou professionnel doit être précisé.",
+ system_review:"La qualification du système doit être clarifiée.",
+ role_review:"Votre rôle juridique doit être précisé pour ce système.",
+ sensitive_review:"Une pratique potentiellement interdite ou sensible doit faire l’objet d’une analyse spécialisée.",
+ risk_review:"Un domaine potentiellement à haut risque doit faire l’objet d’une analyse spécialisée.",
+ biometric_review:"Les usages biométriques ou de reconnaissance des émotions exigent une analyse spécialisée.",
+ exception_review:"Une exception ou un régime particulier doit être examiné."
+};
+
+export default function Diagnostic(){
+ const [history,setHistory]=useState<Answers[]>([{}]);
+ const [selected,setSelected]=useState("");
+ const answers=history[history.length-1];
+ const current=nextQuestion(answers);
+ const result=orientation(answers);
+ const heading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{setSelected("");heading.current?.focus();},[history]);
+ function advance(){if(!current||!selected)return;setHistory(old=>[...old,applyAnswer(old[old.length-1],current.id,selected)]);}
+ function back(){setHistory(old=>old.length>1?old.slice(0,-1):old);}
+ return <main className="min-h-screen bg-[#F8FAFC] px-4 py-8 md:py-14">
+  <div className="mx-auto max-w-3xl">
+   <div className="flex items-center justify-between gap-4"><a href="/" aria-label="Retour à l’accueil"><Image src="/logo.png" width={1092} height={371} alt="AI Declared" className="h-auto w-40"/></a><span className="text-sm text-slate-600">Version de travail</span></div>
+   <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+    <p className="text-xs font-bold uppercase tracking-wider text-[#243E5A]">Diagnostic gratuit · Prototype</p>
+    <p className="mt-3 text-sm text-slate-600">Aucun compte, paiement ou nom d’entreprise. Les réponses restent dans cet écran jusqu’à sa fermeture ou réinitialisation. Ce prototype collecte des informations ; il ne détermine pas la conformité.</p>
+    {current ? <form onSubmit={e=>{e.preventDefault();advance();}} className="mt-8">
+     <p className="text-sm font-semibold text-[#243E5A]">Question {history.length} · {current.section}</p>
+     <h1 ref={heading} tabIndex={-1} className="mt-3 text-2xl font-extrabold text-[#243E5A] outline-none md:text-3xl">{current.label}</h1>
+     <p id="question-help" className="mt-3 text-sm leading-relaxed text-slate-600">{current.help}</p>
+     <fieldset aria-describedby="question-help" className="mt-6 space-y-3"><legend className="sr-only">Choisir votre réponse</legend>
+     {current.options.map(option=><label key={option.value} className={"flex cursor-pointer items-start gap-3 rounded-lg border p-4 text-sm leading-relaxed "+(selected===option.value?"border-[#243E5A] bg-[#EEF3F9]":"border-slate-200")}><input type="radio" name={current.id} value={option.value} checked={selected===option.value} onChange={()=>setSelected(option.value)} className="mt-1 accent-[#243E5A]"/><span>{option.label}</span></label>)}
+     </fieldset>
+     <div className="mt-8 flex justify-between gap-4"><button type="button" onClick={back} disabled={history.length===1} className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-[#243E5A] disabled:opacity-40">Précédent</button><button type="submit" disabled={!selected} className="rounded-lg bg-[#243E5A] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Continuer</button></div>
+    </form>:<div className="mt-8">
+     <h1 ref={heading} tabIndex={-1} className="text-2xl font-extrabold text-[#243E5A] outline-none">{result.kind==="review"?"Analyse complémentaire nécessaire":result.kind==="clarify"?"Informations à préciser":"Réponses recueillies"}</h1>
+     <p className="mt-3 leading-relaxed text-slate-700">{result.reason?reasons[result.reason]:result.kind==="clarify"?"Certaines réponses restent inconnues. Le moteur réglementaire devra les traiter sans présumer une absence d’obligation.":"Le parcours de collecte est terminé. Les réponses ne constituent pas encore une analyse réglementaire."}</p>
+     <p className="mt-4 rounded-lg bg-[#EEF3F9] p-4 text-sm text-[#243E5A]">Aucun dossier délivré et aucun achat possible : le référentiel, le moteur juridique et les tests restent à valider.</p>
+     <details className="mt-6 rounded-lg border border-slate-200 p-4"><summary className="cursor-pointer font-semibold text-[#243E5A]">Consulter mes réponses</summary><dl className="mt-4 space-y-3 text-sm">{questions.filter(q=>answers[q.id]).map(q=><div key={q.id}><dt className="font-semibold">{q.label}</dt><dd className="mt-1 text-slate-600">{q.options.find(o=>o.value===answers[q.id])?.label}</dd></div>)}</dl></details>
+     <div className="mt-6 flex flex-wrap gap-3"><button onClick={back} className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold">Modifier la dernière réponse</button><button onClick={()=>setHistory([{}])} className="rounded-lg bg-[#243E5A] px-4 py-3 text-sm font-semibold text-white">Recommencer</button></div>
+     <a className="mt-6 inline-block text-sm font-semibold text-[#243E5A] underline" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Consulter le règlement européen</a>
+    </div>}
+   </div>
+   <p className="mt-5 text-xs text-slate-500">Questionnaire {QUESTIONNAIRE_VERSION} · Non certification officielle · Pas de résultat juridique définitif</p>
+  </div>
+ </main>
+}
