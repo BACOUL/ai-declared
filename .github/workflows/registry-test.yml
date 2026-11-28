@@ -5,7 +5,10 @@ on:
     paths:
       - 'db/**'
       - 'app/_lib/registry.mjs'
+      - 'app/_lib/stripe-test.mjs'
+      - 'app/_lib/test-orders.mjs'
       - 'tests/registry.test.mjs'
+      - 'tests/stripe-test.test.mjs'
       - '.github/workflows/registry-test.yml'
 permissions:
   contents: read
@@ -38,10 +41,10 @@ jobs:
         with:
           node-version: '22'
       - name: Tests adaptateur
-        run: node --test tests/registry.test.mjs
+        run: node --test tests/registry.test.mjs tests/stripe-test.test.mjs
       - name: Client PostgreSQL
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: Migration base éphémère
-        run: psql -v ON_ERROR_STOP=1 -f db/001_registry.sql
+        run: psql -v ON_ERROR_STOP=1 -f db/001_registry.sql -f db/002_test_checkout.sql
       - name: Vérifier intégrité, idempotence, révocation, confidentialité
-        run: psql -v ON_ERROR_STOP=1 -f db/test_registry.sql
+        run: psql -v ON_ERROR_STOP=1 -f db/test_registry.sql -f db/test_checkout.sql

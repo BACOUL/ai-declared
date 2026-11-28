@@ -97,3 +97,8 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] CI 08a60084 : 72/72 tests, PDF 2 pages et annexe 5 pages.
 - [x] Migration PostgreSQL dédiée, registre opaque, empreintes, révocation, rétention temporaire des fichiers, idempotence, adaptateur et recette SQL.
 - [ ] Exécuter CI de la base éphémère, choisir/configurer hébergement isolé, rôles, politique de conservation et autorisation propriétaire/paiement. API commerciale toujours désactivée.
+
+## Paiement — mode test
+- [x] CI registre ad75b2d : migration PostgreSQL et tests SQL réussis ; CI PDF verte.
+- [x] Adaptateur Checkout Stripe test uniquement, prix fixe fictif, vérification serveur, signature webhook, commande et file de délivrance idempotente en SQL, tests ajoutés.
+- [ ] CI nouvelle version ; connexion sandbox Stripe et base dédiée, autorisation propriétaire, worker PDF, test de bout en bout, prix/TVA et packs. Aucun paiement live ni endpoint d'achat ouvert.
