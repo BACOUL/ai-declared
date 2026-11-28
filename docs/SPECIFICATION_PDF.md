@@ -2,7 +2,7 @@
 Date : 28/11/2026. Maquette de structure ; aucun PDF client généré à ce stade.
 
 ## Principes de mise en page
-A4, identité propre AI-Declared (bleu marine et accent, cohérente avec Certif-Scope), titres hiérarchisés, tableaux lisibles, pagination et pied de page avec identifiant/version. Cible 4 pages pour cas simple ; 3 à 6 selon les obligations et annexes, sans tronquer les informations. Pas de remplissage artificiel, de diagramme de conformité ou de logo UE. Si plusieurs lignes, répéter les en-têtes et conserver les références.
+A4, identité historique AI-Declared (logo original, bleu #243E5A, accent #5F86B3, fond #F8FAFC), cohérente avec Certif-Scope, titres hiérarchisés, tableaux lisibles, pagination et pied de page avec identifiant/version. Cible 4 pages pour cas simple ; 3 à 6 selon les obligations et annexes, sans tronquer les informations. Pas de remplissage artificiel, de diagramme de conformité ou de logo UE. Si plusieurs lignes, répéter les en-têtes et conserver les références.
 Graphique recommandé : répartition des actions par état documentaire (déclarées mises en œuvre / à compléter / non renseignées), avec nombres et dénominateur, sans pourcentage de conformité. Supprimer si peu de lignes. Aucun score de risque global.
 
 ## Page 1 — Synthèse et identification
@@ -37,3 +37,10 @@ Tests : accents/FR EN DE, réponses longues, pages multiples, inconnus, cas sans
 Organisation : Société Exemple (fictive), France. Système : assistant de site web v1, rôle déclaré : fournisseur et déployeur, dialogue direct avec visiteurs, nature IA déclarée non évidente.
 T50-1 : applicable sous ces hypothèses ; information au premier échange. T50-5 : information à rendre claire et accessible. Mise en œuvre : non renseignée. Action : ajouter une mention dans l'interface et vérifier sa visibilité avant le premier échange. Preuve proposée : capture datée et version de l'interface. Les autres obligations exigent des réponses distinctes, notamment la génération de contenus (T50-2) ; elles ne sont pas présumées non applicables.
 Ce cas ne constitue ni une évaluation complète ni une décision de conformité.
+
+## Référence visuelle et maquette — 28/11/2026
+- Source graphique Certif-Scope : `BACOUL/certif-scopev01`, branche `refonte/conserver-site-existant-20261114`, `src/lib/attestation-pdf-template.ts` (blob d86303121ac76e72cb27d57b4e962714fd7fbd2f).
+- Reprendre l'en-tête logo + métadonnées, filet institutionnel, titre, grille de synthèse, cartes structurées, blocs références/vérification et pied paginé. Ne pas importer les calculs, les signatures, les clés ni les mentions carbone.
+- Logo original `public/logo.png` récupéré de `BACOUL/ai-scope` v1, blob 40f29a100dcd2003b6f8fb78b37e4540a1f289a3, contrôlé visuellement, sans retouche.
+- Maquette HTML imprimable `public/sample-ai-declared.html` : quatre sections A4, exemple fictif, vérification inactive explicitement indiquée. Ce n'est pas le moteur de rendu PDF final. Tester impression Chromium, pagination, débordements, contrastes et traductions avant validation.
+- Prévoir police de corps confortable, pagination fluide et absence de troncature (ne pas reproduire overflow:hidden du modèle Certif-Scope). Ne pas afficher un QR factice ni une signature fictive.

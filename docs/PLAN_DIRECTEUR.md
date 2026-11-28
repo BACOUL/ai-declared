@@ -36,3 +36,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [ ] Valider demande et prix, revue juridique et cadrage des exceptions.
 - [ ] Concevoir questionnaire conditionnel et schéma de données, puis implémenter moteur et tests.
 - [ ] Générer maquette PDF réelle après validation de la structure. Aucun achat ouvert.
+
+## Charte graphique et PDF — 28/11/2026
+- [x] Logo original de AI-Declared récupéré, vérifié par SHA et visuellement.
+- [x] Palette historique réappliquée : #243E5A, #5F86B3, #F8FAFC.
+- [x] Structure visuelle du modèle PDF Certif-Scope étudiée et maquette HTML imprimable ajoutée.
+- [ ] Rendu PDF réel, contrôle visuel des quatre pages, adaptation dynamique, traduction et vérification cryptographique.
