@@ -15,9 +15,10 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 4. Définir produit principal (dossier de transparence) et registre ultérieur ; valider prix et périmètre, tests utilisateurs.
 5. Adapter les sept étapes historiques, réponses inconnues/ambiguës, cas à orienter vers analyse spécialisée ; résultat gratuit sans fausse assurance.
 6. PDF propre, validation des données, génération serveur POST, intégrité/versionnage ; pas de réponses en URL, pas de transmission externe non validée. Page publique uniquement sur consentement explicite ; badge ne prouve pas la conformité.
-7. Stripe test, paiements/crédits idempotents, livraisons vérifiables ; clés, produits, webhooks, données et infrastructure distincts.
+7. Délivrance de démonstration de bout en bout sans paiement, registre de test, vérification QR, confidentialité et contrôles de téléchargement.
 8. Traductions FR/EN/DE, SEO, accessibilité, mentions légales et politique de confidentialité distinctes.
-9. Tests unitaires, intégration, navigateur, build, sécurité, validation juridique et recette finale. Déploiement production seulement après autorisation.
+9. Tests unitaires, intégration, navigateur, build, sécurité, validation juridique et recette complète du produit sans paiement.
+10. En dernier : Stripe test, packs/crédits, facturation et TVA, intégration de la délivrance après paiement, tests de bout en bout ; clés, produits, webhooks, données et infrastructure distincts. Déploiement production seulement après autorisation.
  
 ## État
 - Branche de travail créée.
@@ -102,3 +103,7 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] CI registre ad75b2d : migration PostgreSQL et tests SQL réussis ; CI PDF verte.
 - [x] Adaptateur Checkout Stripe test uniquement, prix fixe fictif, vérification serveur, signature webhook, commande et file de délivrance idempotente en SQL, tests ajoutés.
 - [ ] CI nouvelle version ; connexion sandbox Stripe et base dédiée, autorisation propriétaire, worker PDF, test de bout en bout, prix/TVA et packs. Aucun paiement live ni endpoint d'achat ouvert.
+
+## Réorganisation du plan — décision utilisateur du 28/11/2026
+Le paiement est la dernière étape de développement avant la recette commerciale et l'autorisation de production. Conserver le prototype Stripe déjà codé, sans l'activer ni poursuivre son intégration pour l'instant. Aucun paiement, pack/crédit ou configuration Stripe à effectuer avant validation du produit.
+Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptions ; (2) finalisation du parcours diagnostic et déclaration, simplicité et contrôles ; (3) génération serveur et remise du PDF/annexe en environnement de test sans paiement, registre isolé et QR ; (4) comparaison visuelle des PDF, tests de cas limites, accessibilité, FR/EN/DE, SEO et contenus légaux ; (5) build et recette navigateur complète, validation du produit ; (6) seulement alors reprendre Stripe, packs, crédits, TVA et facturation, recette commerciale ; (7) production après accord explicite. Les validations de sécurité, confidentialité et droit restent bloquantes. Les sections historiques antérieures relatives au paiement ne déterminent plus l'ordre de travail.
