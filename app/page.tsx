@@ -1,56 +1,19 @@
+import Link from "next/link";
 import Hero from "./_components/Hero";
 import UseCaseDecisionTable from "./_components/UseCaseDecisionTable";
-import Features from "./_components/Features";
 import HowItWorks from "./_components/HowItWorks";
 import FAQ from "./_components/FAQ";
-import FinalCTA from "./_components/FinalCTA";
-import { FR_HOME_COPY } from "./_components/home-copy";
-
-export default function Home() {
-  return (
-    <>
-      <main id="main-content">
-        <Hero />
-        <UseCaseDecisionTable />
-        <Features />
-        <HowItWorks />
-        <section id="reglementation" className="mx-auto max-w-7xl px-6 py-12">
-          <h2 className="text-3xl font-extrabold text-[#243E5A]">Un cadre européen, des obligations qui dépendent de votre usage</h2>
-          <p className="mt-4 max-w-3xl text-slate-700">Le règlement européen sur l’intelligence artificielle distingue notamment les rôles, les types de systèmes et les situations d’usage. Le diagnostic présente les situations à examiner dans le périmètre initial du service.</p>
-          <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" className="mt-5 inline-block font-semibold text-[#243E5A] underline">Consulter le texte officiel</a><a href="/fr/reglementation" className="ml-4 inline-block font-semibold text-[#243E5A] underline">Comprendre le cadre réglementaire</a>
-        </section>
-        <section id="diagnostic" className="bg-[#F8FAFC] py-12">
-          <div className="mx-auto max-w-5xl px-6">
-            <h2 className="text-3xl font-extrabold text-[#243E5A]">Diagnostic gratuit — en préparation</h2>
-            <p className="mt-4 text-slate-700">Le prototype vous propose un questionnaire conditionnel sur votre rôle, votre système et son contexte d’utilisation. Aucun résultat réglementaire définitif n’est délivré dans cette version.</p>
-            <a href="/fr/diagnostic" className="mt-5 inline-block rounded-lg bg-[#243E5A] px-5 py-3 font-semibold text-white">Essayer le questionnaire — prototype</a>
-          </div>
-        </section>
-        <section id="document" className="mx-auto max-w-5xl px-6 py-12">
-          <h2 className="text-3xl font-extrabold text-[#243E5A]">Découvrez la déclaration</h2>
-          <p className="mt-3 text-sm text-slate-600">Spécimen généré par le gabarit actuel — exemple non valable.</p>
-          <a href="/api/demo/sample" className="mt-4 inline-block font-semibold text-[#243E5A] underline">Voir le spécimen imprimable</a>
-          <div className="mt-6 rounded-xl border border-slate-200 p-6">
-            {FR_HOME_COPY.features.map(item => <article key={item.id} className="border-b border-slate-200 py-4 last:border-0"><h3 className="font-semibold text-[#243E5A]">{item.id} — {item.title}</h3><p className="mt-2 text-sm text-slate-600">{item.text}</p></article>)}
-          </div>
-        </section>
-        <section id="tarifs" className="bg-[#F8FAFC] py-12">
-          <div className="mx-auto max-w-5xl px-6">
-            <h2 className="text-center text-3xl font-extrabold text-[#243E5A]">Offres envisagées</h2>
-            <p className="mt-3 text-center text-slate-600">Tarifs et périmètre à valider. Aucun achat possible.</p>
-            <div className="mt-8 grid gap-5 md:grid-cols-2">
-              <article className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-bold text-[#243E5A]">Déclaration de transparence IA</h3><p className="mt-3 text-slate-600">Produit prioritaire : documentation des usages, obligations à examiner et mesures de transparence.</p><p className="mt-5 text-sm font-semibold text-[#243E5A]">En préparation</p></article>
-              <article className="rounded-2xl border border-slate-200 bg-white p-7"><h3 className="text-xl font-bold text-[#243E5A]">Registre des usages IA</h3><p className="mt-3 text-slate-600">Produit ultérieur : inventaire des systèmes et documentation des responsabilités.</p><p className="mt-5 text-sm font-semibold text-[#243E5A]">À étudier</p></article>
-            </div>
-          </div>
-        </section>
-        <FAQ />
-        <FinalCTA copy={FR_HOME_COPY} />
-        <section className="mx-auto max-w-5xl px-6 py-10 text-sm text-slate-600">
-          <h2 id="verification" className="text-lg font-bold text-[#243E5A]">Vérification des documents</h2><p className="mt-2">Le mécanisme de vérification par QR et empreinte du PDF est en démonstration locale. Aucun document commercial n’est délivré.</p>
-          <a href="/verification" className="mt-2 inline-block font-semibold underline">Essayer la page de vérification</a><h2 id="confidentialite" className="mt-6 text-lg font-bold text-[#243E5A]">Confidentialité</h2><p className="mt-2">Le diagnostic gratuit conserve les réponses en mémoire de l’écran. La génération de PDF fictifs en mode local transmet les données au serveur de test uniquement sur demande explicite ; aucun paiement ni génération commerciale n’est actif. Les conditions de traitement des futures données devront être validées avant l’ouverture du service.</p>
-        </section>
-      </main>
-    </>
-  );
+import {FR_HOME_COPY} from "./_components/home-copy";
+const useCases=[{eyebrow:"PME & entreprises",title:"Vous utilisez des outils IA",text:"Identifiez les usages qui méritent une documentation, les responsabilités et les informations à préparer.",href:"/fr/diagnostic"},{eyebrow:"Éditeurs & agences",title:"Vous proposez un système IA",text:"Structurez les informations sur le système, les situations de transparence et les mesures déclarées.",href:"/fr/reglementation"},{eyebrow:"Achats & partenaires",title:"On vous demande des justificatifs",text:"Découvrez un format de déclaration partageable, à faire accepter par votre destinataire.",href:"/fr/product"}];
+const deliverables=[["01","Une déclaration principale","Deux pages conçues pour présenter un système, son contexte, les responsabilités et les mesures déclarées."],["02","Une annexe opérationnelle","Les réponses déterminantes, les actions à examiner, les références et les éléments justificatifs à documenter."],["03","Une vérification documentaire","Une référence, un QR et une empreinte de fichier pour vérifier l’exemplaire enregistré. Dispositif encore en test local."]];
+export default function Home(){
+ return <main id="main-content"><Hero/>
+ <section aria-label="Fondements du service" className="border-y border-slate-200 bg-white"><div className="mx-auto grid max-w-7xl gap-5 px-6 py-5 sm:grid-cols-3 md:px-8">{[["Cadre européen","Règlement (UE) 2024/1689"],["Approche transparente","Sources et limites explicites"],["Conception documentaire","Déclaration et annexe distinctes"]].map(([t,d])=><div key={t} className="border-l-2 border-[#5F86B3] pl-4"><p className="text-sm font-bold text-[#243E5A]">{t}</p><p className="mt-1 text-xs text-slate-600">{d}</p></div>)}</div></section>
+ <section className="mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-20"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#476A91]">Pour qui ?</p><h2 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-[#243E5A] md:text-4xl">Une réponse documentaire adaptée à votre usage de l’IA</h2><div className="mt-8 grid gap-5 lg:grid-cols-3">{useCases.map(c=><article key={c.title} className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm"><p className="text-xs font-bold uppercase tracking-wide text-[#476A91]">{c.eyebrow}</p><h3 className="mt-4 text-xl font-bold text-[#243E5A]">{c.title}</h3><p className="mt-3 flex-1 leading-7 text-slate-600">{c.text}</p><Link href={c.href} className="mt-5 inline-block font-semibold text-[#243E5A] underline underline-offset-4">En savoir plus →</Link></article>)}</div></section>
+ <section id="document" className="border-y border-slate-200 bg-[#F8FAFC]"><div className="mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-20"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#476A91]">Le produit</p><h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#243E5A] md:text-4xl">Un document clair. Des informations structurées.</h2><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">La déclaration AI-Declared est conçue pour faciliter la transmission d’informations aux clients et partenaires, sans confondre documentation et certification.</p><div className="mt-8 grid gap-4 md:grid-cols-3">{deliverables.map(([n,t,d])=><article key={n} className="rounded-xl border border-slate-200 bg-white p-6"><span className="text-sm font-bold text-[#476A91]">{n}</span><h3 className="mt-3 text-xl font-bold text-[#243E5A]">{t}</h3><p className="mt-3 leading-7 text-slate-600">{d}</p></article>)}</div><div className="mt-7 flex flex-wrap items-center gap-4"><Link href="/fr/product" className="rounded-lg bg-[#243E5A] px-5 py-3 font-semibold text-white">Voir le contenu du document</Link><a href="/api/demo/sample" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#243E5A] underline">Consulter le spécimen</a></div></div></section>
+ <HowItWorks/>
+ <UseCaseDecisionTable/>
+ <section className="mx-auto max-w-7xl px-6 py-12 md:px-8 md:py-16"><div className="grid gap-8 rounded-2xl bg-[#243E5A] p-7 text-white md:grid-cols-[1fr_auto] md:items-center md:p-10"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D3E2F2]">La confiance par la transparence</p><h2 className="mt-3 text-2xl font-extrabold md:text-3xl">Des sources vérifiables. Des limites clairement établies.</h2><p className="mt-4 max-w-3xl leading-7 text-[#E4EDF6]">Notre diagnostic s’appuie sur un référentiel versionné et oriente les situations complexes vers un examen spécialisé. La déclaration reste volontaire et déclarative : elle ne remplace ni les obligations légales ni un audit.</p></div><Link href="/fr/methodologie" className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-3 font-semibold text-[#243E5A]">Notre méthodologie →</Link></div></section>
+ <FAQ/>
+ <section className="border-t border-slate-200 bg-[#F8FAFC] px-6 py-14 text-center"><h2 className="text-3xl font-extrabold text-[#243E5A]">Commencez par comprendre votre situation</h2><p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">Explorez le diagnostic gratuit avant toute future commande. La plateforme est en prévisualisation ; aucune délivrance commerciale n’est ouverte.</p><Link href="/fr/diagnostic" className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-lg bg-[#243E5A] px-6 py-3 font-semibold text-white">Démarrer le diagnostic gratuit →</Link><p className="mt-5 text-sm text-slate-600"><Link href="/fr/pricing" className="underline">Offre et disponibilité</Link> · <Link href="/fr/privacy" className="underline">Confidentialité</Link></p></section></main>;
 }

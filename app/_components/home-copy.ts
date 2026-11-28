@@ -1,9 +1,9 @@
 // Contenu spécifique AI-Declared ; aucun texte commercial carbone importé.
 export const FR_HOME_COPY = {
   "alternativeHeadline": "Documentation des usages de l’intelligence artificielle en entreprise",
-  "hero": "Documentez vos usages de l’IA,",
-  "heroSecond": "préparez vos obligations.",
-  "description": "AI-Declared prépare une solution documentaire pour les entreprises : identifier les usages de l’IA, examiner les obligations applicables et réunir les informations utiles aux clients et partenaires.",
+  "hero": "Documentez vos usages de l’IA.",
+  "heroSecond": "Clarifiez vos obligations.",
+  "description": "Identifiez les situations à examiner au regard de l’AI Act et préparez une déclaration de transparence IA structurée, destinée à vos échanges avec clients et partenaires.",
   "generate": "Découvrir le diagnostic",
   "sample": "Voir la déclaration",
   "badges": [
@@ -85,12 +85,12 @@ export const FR_HOME_COPY = {
       "a": "Non. Le règlement ne rend pas obligatoire l’achat d’un document AI-Declared."
     },
     {
-      "q": "Un badge AI-Declared garantit-il la conformité ?",
-      "a": "Non. Un badge éventuel renverra à des informations déclaratives ; il ne remplacera pas les mentions ou mesures exigées dans leur contexte."
+      "q": "La vérification du document garantit-elle la conformité ?",
+      "a": "Non. La vérification permet de comparer le fichier à son exemplaire enregistré, sans contrôler les déclarations ni les mesures réellement mises en œuvre."
     },
     {
       "q": "Le document est-il disponible ?",
-      "a": "Non. Cette version est une préfiguration de la plateforme. Aucun paiement ni document officiel n’est proposé."
+      "a": "Un spécimen est consultable. La délivrance personnalisée reste en test local et aucun paiement n’est ouvert."
     },
     {
       "q": "Le diagnostic remplace-t-il un conseil juridique ?",

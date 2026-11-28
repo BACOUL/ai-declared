@@ -127,3 +127,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - Référence : Certif-Scope branche stable fix/multilingual-fr-en-de-20261001, src/lib/site-locales.ts, src/app/client-layout.tsx, pages product/contact/legal. Étape 7 reste ouverte (délivrance hébergée et vérification en ligne). Aucun paiement.
 - [x] En-tête et pied de page communs, menu mobile avec fermeture et navigation, routes FR produit, réglementation, méthodologie, limites, offre, FAQ, à propos, contact, mentions légales, confidentialité, cookies, traitement, conditions ; page 404 et robots bloqués. Spécimen HTML issu du vrai gabarit, pas une ancienne maquette. Navigation interne revue.
 - [ ] Vérifier CI/build et aperçu, tests navigateur mobile/desktop (menu, focus, largeur, liens, accessibilité), intégrer PDF exemple réel en téléchargement, visuels produit, harmoniser pages et copies, simplifier diagnostic, traductions EN/DE, SEO et métadonnées définitives ; valider coordonnées et textes juridiques, données/hébergement, contact réel. Pas de coordonnées inventées ni promesses de conformité. Paiement en dernier, production après accord.
+
+## Étape 8 — niveau international, vitrine et critères de qualité
+- [x] CI b7cb2ce : compilation, recette HTTP, PDF et registre réussis ; preview Vercel READY.
+- [x] Benchmark public initial et critères mesurables : docs/QUALITE_INTERNATIONALE.md. Diagnostic gratuit non différenciant ; priorité au document et à la simplicité.
+- [x] Vitrine recentrée (besoins clients, trois livrables, confiance), spécimen issu du gabarit intégré dans l'accueil et page produit, navigation et focus améliorés.
+- [ ] Confirmer compilation, preview et recette navigateur ; audit visuel, téléchargement PDF réel, délivrance hébergée, test utilisateurs, accessibilité et performance, traductions, juridique/contact/SEO. Les critères ne sont pas encore atteints. Paiement en dernier.
