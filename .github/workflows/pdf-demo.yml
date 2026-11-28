@@ -45,6 +45,9 @@ jobs:
           annex_expected=$(node -p "require('./artifacts/ai-declared/metadata.json').expectedAnnexPages")
           echo "Annexe : $annex_actual pages, $annex_expected attendues"
           test "$annex_actual" = "$annex_expected"
+      - name: Préparer les deux spécimens publics fictifs pour intégration au dépôt
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf"]){const bytes=readFileSync("artifacts/ai-declared/"+name);if(bytes.length>1000000||bytes.subarray(0,5).toString()!=="%PDF-")throw Error("Spécimen invalide");console.log("AD_PUBLIC_PDF_BEGIN "+name+" "+bytes.length+" "+createHash("sha256").update(bytes).digest("hex"));const data=bytes.toString("base64");for(let i=0;i<data.length;i+=4000)console.log("AD_PUBLIC_PDF_CHUNK "+data.slice(i,i+4000));console.log("AD_PUBLIC_PDF_END "+name);}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

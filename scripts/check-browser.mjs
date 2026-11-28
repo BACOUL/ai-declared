@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {setTimeout as delay} from "node:timers/promises";
+import {mkdir,readFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.AD_BROWSER_MODULE);
+const origin="http://127.0.0.1:3000";
+const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","--hostname","127.0.0.1","--port","3000"],{stdio:"inherit"});
+const dir="artifacts/browser";
+await mkdir(dir,{recursive:true});
+let browser;
+try{
+ let ready=false;for(let i=0;i<60;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}await delay(1000)}assert.ok(ready);
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const paths=["/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification"];
+ for(const width of [360,390,768,1440]){
+  const page=await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500});
+  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+  for(const path of paths){
+   const response=await page.goto(origin+path);assert.equal(response.status(),200);
+   await page.locator("main").waitFor();
+   await page.evaluate(()=>document.fonts.ready);
+   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,`Débordement ${width}px ${path}: ${JSON.stringify(dimensions)}`);
+   assert.equal(await page.locator("main").count(),1,`main unique ${path}`);
+   assert.equal(await page.locator("h1").count(),1,`h1 unique ${path}`);
+  }
+  await page.goto(origin+"/fr");
+  if(width<1280){
+   const button=page.getByRole("button",{name:"Ouvrir le menu",exact:true});
+   await button.click();
+   assert.equal(await button.getAttribute("aria-expanded"),"true");
+   await page.keyboard.press("Escape");
+   assert.equal(await button.getAttribute("aria-expanded"),"false");
+   assert.ok(await button.evaluate(e=>document.activeElement===e));
+   await button.click();
+   await page.getByRole("navigation",{name:"Navigation mobile"}).getByRole("link",{name:"La déclaration",exact:true}).click();
+   await page.waitForURL("**/fr/product");
+   assert.equal(await button.getAttribute("aria-expanded"),"false");
+   await page.goto(origin+"/fr");
+  }
+  await page.screenshot({path:dir+"/home-"+width+".png",fullPage:true,animations:"disabled"});
+  await page.goto(origin+"/fr/product");
+  await page.screenshot({path:dir+"/product-"+width+".png",fullPage:true,animations:"disabled"});
+  assert.equal(errors.length,0,errors.join("\n"));
+  console.log("Recette navigateur "+width+"px : OK");
+  await page.close();
+ }
+ // Verify the visible product iframe loads the actual specimen, not an outdated mockup.
+ const page=await browser.newPage();
+ await page.goto(origin+"/fr/product");
+ const frame=page.frameLocator('iframe[title="Aperçu du spécimen fictif de déclaration de transparence IA"]');
+ await frame.getByText("DÉCLARATION DE TRANSPARENCE IA",{exact:true}).first().waitFor({state:"attached"});
+ await page.close();
+ console.log("Aperçu produit : OK");
+}finally{await browser?.close();child.kill("SIGTERM");}

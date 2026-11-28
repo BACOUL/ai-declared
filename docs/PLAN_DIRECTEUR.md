@@ -135,3 +135,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [ ] Confirmer compilation, preview et recette navigateur ; audit visuel, téléchargement PDF réel, délivrance hébergée, test utilisateurs, accessibilité et performance, traductions, juridique/contact/SEO. Les critères ne sont pas encore atteints. Paiement en dernier.
 
 - [x] Ajout de contrôles HTTP des 17 routes, spécimen courant, 404 et non-indexation ; correction du titre mobile. Recette automatisée à confirmer. Les tests navigateur visuels restent à faire.
+
+## Recette de la vitrine — 29/11/2026
+- [x] CI cb47bd3 : compilation, 17 routes HTTP, 404, non-indexation, délivrance locale et verrouillage production, PDF et registre réussis ; Vercel READY.
+- [x] Ajout d'une recette Chrome aux largeurs 360/390/768/1440 px, 16 routes, débordements, titre principal, menu et fermeture clavier, captures accueil/produit. Playwright installé dans un répertoire CI isolé, sans dépendance de production.
+- [x] Préparation de deux vrais spécimens PDF publics fictifs à partir du générateur validé ; publication uniquement après contrôle et récupération des octets de CI. Aucun accès aux PDF privés. Le QR de la fixture locale reste un exemple non valable.
+- [ ] Confirmer recette navigateur, inspecter captures et corriger défauts ; intégrer PDF dans le site ; compléter internationalisation, juridique, hébergement et vérification. Stripe en dernier.
