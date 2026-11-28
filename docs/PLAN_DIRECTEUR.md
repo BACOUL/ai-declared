@@ -81,3 +81,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Matrice de couverture et limites : docs/REVUE_REGLEMENTAIRE_V1.md.
 - [x] Préfiltre renforcé et guide des preuves conditionnel ; annexe détaillée ; code volontaire distingué des obligations.
 - [ ] CI nouvelle version, vérification pagination et lecture intégrale des lignes directrices/code, collecte déclarant habilité, validation juridique externe.
+
+## Identification et cohérence — 28/11/2026
+- [x] CI du commit 77ff370c : succès, pagination contrôlée.
+- [x] Identification structurée, justification du rôle, fonction et déclarant habilité ; confirmation explicite ; données fictives seulement pour le prototype.
+- [x] Validation partagée UI/générateur, contrôle de cohérence article 4, nom dans annexe privée uniquement, fonction dans document principal.
+- [ ] CI V0.5, inspection du rendu, intégration serveur et signature (aucune vente). L'habilitation demeure déclarée, pas vérifiée.

@@ -14,3 +14,6 @@ test("measures remain declarations, distinct from applicability",()=>{const d=bu
 test("rejects measures assigned to nonapplicable rules",()=>assert.throws(()=>buildDraft({...args,declaredMeasures:{"T50-3":{status:"implemented",description:"Test"}}})));
 test("missing measures are not invented",()=>{const d=buildDraft({...args,declaredMeasures:{}});assert.match(d.html,/0 \/ 4 mesures déclarées mises en œuvre/);assert.match(d.html,/Mesure à renseigner/);});
 test("measure description escapes markup",()=>{const d=buildDraft({...args,declaredMeasures:{"T50-1":{status:"implemented",description:"<script>test</script>"}}});assert.match(d.html,/&lt;script&gt;/);assert.ok(!d.html.includes("<script>"));});
+
+test("private declarant name is confined to annex",()=>{const d=buildDraft(args);assert.ok(d.annexHtml.includes("Camille Exemple (fictif)"));assert.ok(!d.html.includes("Camille Exemple (fictif)"));assert.ok(d.html.includes("Responsable conformité"));});
+test("no declaration without authority",()=>assert.throws(()=>buildDraft({...args,authorized:false})));
