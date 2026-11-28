@@ -1,5 +1,5 @@
 // Prototype, aucun paiement.
-export const QUESTIONNAIRE_VERSION='ad-intake-0.2';
+export const QUESTIONNAIRE_VERSION='ad-intake-0.3';
 export const questions=[
   {
     "id": "scope",
@@ -76,7 +76,7 @@ export const questions=[
     "id": "prohibited",
     "section": "Situations sensibles",
     "label": "Cet usage soulève-t-il une question de pratique interdite ou particulièrement sensible ?",
-    "help": "Exemples : manipulation nuisible, exploitation de vulnérabilités, notation sociale, certaines utilisations biométriques, reconnaissance des émotions au travail ou à l’école. Cette liste n’est pas exhaustive. En cas de doute, choisissez « Je ne sais pas ».",
+    "help": "Examinez : manipulation ou tromperie causant un préjudice important, exploitation de vulnérabilités, notation sociale, prédiction individuelle du risque pénal, collecte non ciblée d’images faciales, reconnaissance des émotions au travail ou à l’école, catégorisation biométrique sensible, identification biométrique policière à distance en temps réel, génération de contenus intimes non consentis ou d’abus sexuels sur mineurs (nouvelles interdictions à partir du 2 décembre 2026). Toute situation ou exception incertaine exige une revue spécialisée.",
     "options": [
       {
         "value": "yes",
@@ -97,7 +97,7 @@ export const questions=[
     "id": "highRisk",
     "section": "Situations sensibles",
     "label": "Le système intervient-il dans un domaine susceptible de relever du haut risque ?",
-    "help": "Exemples : recrutement, crédit, éducation, services essentiels, biométrie, justice, migration, infrastructures critiques, ou composant de sécurité d’un produit réglementé. La finalité et les exceptions doivent être examinées.",
+    "help": "Examinez les huit domaines de l’annexe III : biométrie, infrastructures critiques, éducation, emploi, services essentiels publics ou privés, répression, migration/asile/frontières, justice et processus démocratiques. Incluez les produits réglementés de l’annexe I et leurs composants de sécurité. Un profilage dans un cas de l’annexe III ne bénéficie pas de l’exception de l’article 6(3). En cas de doute, choisissez « Je ne sais pas ».",
     "options": [
       {
         "value": "yes",
@@ -118,7 +118,7 @@ export const questions=[
     "id": "interaction",
     "section": "Usages",
     "label": "Le système est-il conçu pour échanger directement avec des personnes physiques ?",
-    "help": "Exemple : chatbot ou assistant vocal interactif. Une réponse positive ne suffit pas à attribuer une obligation à votre organisation.",
+    "help": "Examinez si le système lui-même réalise un véritable échange bidirectionnel directement avec des personnes, sans intermédiaire humain. La collecte passive de données ou les traitements en arrière-plan ne suffisent pas.",
     "options": [
       {
         "value": "yes",
@@ -139,7 +139,7 @@ export const questions=[
     "id": "obvious",
     "section": "Transparence",
     "label": "Le caractère IA est-il évident pour les personnes concernées dès la première interaction ?",
-    "help": "Appréciez la situation du point de vue du public et du contexte réel.",
+    "help": "Appréciez le contexte du point de vue d’une personne raisonnablement attentive et informée, en tenant compte du public et des risques de confusion. L’exception doit être interprétée restrictivement.",
     "options": [
       {
         "value": "yes",
@@ -463,7 +463,7 @@ export const questions=[
     "id": "special",
     "section": "Transparence",
     "label": "Votre usage relève-t-il d’une exception, d’un régime sectoriel ou d’un contexte juridique particulier ?",
-    "help": "Par exemple un contexte pénal ou une exception technique que vous souhaitez invoquer. Si vous n’êtes pas certain, indiquez-le.",
+    "help": "Incluez les exceptions pénales, la recherche avant mise sur le marché, la défense ou sécurité nationale, les licences ouvertes, les systèmes sectoriels et les exceptions techniques particulières. Une licence ouverte ne dispense pas de l’article 50 lorsqu’il s’applique. Si vous n’êtes pas certain, indiquez-le.",
     "options": [
       {
         "value": "yes",

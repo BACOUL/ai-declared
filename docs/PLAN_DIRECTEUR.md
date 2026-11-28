@@ -76,3 +76,8 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Formulaire complémentaire limité aux obligations applicables/transitoires, contrôles partagés avec le générateur, confirmation déclarative, aucun stockage serveur ni achat.
 - [x] V0.4 : réduction des espacements, sans troncature ; CI affiche le nombre de pages réel et conserve les fichiers même si échec.
 - [ ] Confirmer CI V0.4, inspecter pages et tester cas longs ; intégration serveur, signature et validation juridique restent nécessaires.
+
+## Revue réglementaire ciblée — 28/11/2026
+- [x] Matrice de couverture et limites : docs/REVUE_REGLEMENTAIRE_V1.md.
+- [x] Préfiltre renforcé et guide des preuves conditionnel ; annexe détaillée ; code volontaire distingué des obligations.
+- [ ] CI nouvelle version, vérification pagination et lecture intégrale des lignes directrices/code, collecte déclarant habilité, validation juridique externe.

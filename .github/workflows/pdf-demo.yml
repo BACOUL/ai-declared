@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Tests du générateur et du moteur
-        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs tests/measures.test.mjs
+        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs tests/measures.test.mjs tests/evidence-guidance.test.mjs
       - name: Générer le PDF fictif
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
