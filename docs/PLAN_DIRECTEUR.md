@@ -92,3 +92,8 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Abandon signature numérique complexe : QR opaque, SHA-256 du PDF final, registre et contrôle navigateur.
 - [x] Prototype local : QR réel, registre fictif JSON, page et API bloquée en production, tests ajoutés.
 - [ ] CI et test navigateur/scan, stockage durable et consentement, révocation et protection avant ouverture. Aucun registre commercial actif.
+
+## Registre permanent — préparation
+- [x] CI 08a60084 : 72/72 tests, PDF 2 pages et annexe 5 pages.
+- [x] Migration PostgreSQL dédiée, registre opaque, empreintes, révocation, rétention temporaire des fichiers, idempotence, adaptateur et recette SQL.
+- [ ] Exécuter CI de la base éphémère, choisir/configurer hébergement isolé, rôles, politique de conservation et autorisation propriétaire/paiement. API commerciale toujours désactivée.
