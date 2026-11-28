@@ -23,3 +23,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - Branche de travail créée.
 - Composants d'accueil réutilisés ; migration complète, moteur, paiement et PDF non achevés.
 - Certif-Scope ne doit pas être modifié ; aucune donnée client ni secret à recopier.
+
+## Avancement réglementaire — 28/11/2026
+- [x] Référentiel initial : `docs/REFERENTIEL_AI_ACT_2026.md` (articles 4 et 50 relus sur Service Desk, sources, calendrier, matrice et limites).
+- [x] 24 cas de recette spécifiés : `docs/CAS_RECETTE_REGLEMENTAIRE.md`.
+- [ ] Relecture intégrale du texte authentique et des lignes directrices, inventaire exhaustif articles 2–6, cas limites et validation juridique.
+- [ ] Définir les livrables et le questionnaire conditionnel avant implémentation du moteur.
