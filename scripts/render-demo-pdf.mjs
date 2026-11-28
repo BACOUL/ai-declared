@@ -1,7 +1,7 @@
 import {readFile,mkdir,writeFile,stat} from "node:fs/promises";
 import {resolve} from "node:path";
 import {spawnSync} from "node:child_process";
-import {buildDraft} from "../app/_lib/document-renderer.mjs";
+import {buildDraft,PDF_TEMPLATE_VERSION} from "../app/_lib/document-renderer.mjs";
 import {sampleAnswers,sampleIdentity} from "./sample-document.mjs";
 const dir=resolve("artifacts/ai-declared");
 await mkdir(dir,{recursive:true});
@@ -18,5 +18,5 @@ const a=spawnSync(chrome,["--headless","--disable-gpu","--disable-background-net
 if(a.error||a.status!==0)throw new Error("Échec du rendu annexe Chromium");
 const bytes=(await stat(pdfPath)).size;
 if(bytes<10000)throw new Error("PDF anormalement petit");
-await writeFile(resolve(dir,"metadata.json"),JSON.stringify({expectedPages:draft.pageCount,pdfBytes:bytes,templateVersion:"ad-pdf-0.2",expectedAnnexPages:draft.annexPageCount},null,2));
+await writeFile(resolve(dir,"metadata.json"),JSON.stringify({expectedPages:draft.pageCount,pdfBytes:bytes,templateVersion:PDF_TEMPLATE_VERSION,expectedAnnexPages:draft.annexPageCount},null,2));
 console.log("PDF exemple généré : "+pdfPath+" ("+draft.pageCount+" pages attendues)");
