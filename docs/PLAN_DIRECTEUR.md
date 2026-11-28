@@ -87,3 +87,8 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Identification structurée, justification du rôle, fonction et déclarant habilité ; confirmation explicite ; données fictives seulement pour le prototype.
 - [x] Validation partagée UI/générateur, contrôle de cohérence article 4, nom dans annexe privée uniquement, fonction dans document principal.
 - [ ] CI V0.5, inspection du rendu, intégration serveur et signature (aucune vente). L'habilitation demeure déclarée, pas vérifiée.
+
+## Vérification simplifiée — décision utilisateur
+- [x] Abandon signature numérique complexe : QR opaque, SHA-256 du PDF final, registre et contrôle navigateur.
+- [x] Prototype local : QR réel, registre fictif JSON, page et API bloquée en production, tests ajoutés.
+- [ ] CI et test navigateur/scan, stockage durable et consentement, révocation et protection avant ouverture. Aucun registre commercial actif.

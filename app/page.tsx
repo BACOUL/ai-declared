@@ -57,8 +57,8 @@ export default function Home() {
         <FAQ />
         <FinalCTA copy={FR_HOME_COPY} />
         <section className="mx-auto max-w-5xl px-6 py-10 text-sm text-slate-600">
-          <h2 id="verification" className="text-lg font-bold text-[#243E5A]">Vérification des documents</h2><p className="mt-2">Le mécanisme de vérification est en préparation. Aucun document n’est délivré.</p>
-          <h2 id="confidentialite" className="mt-6 text-lg font-bold text-[#243E5A]">Confidentialité</h2><p className="mt-2">Le prototype conserve les réponses uniquement dans la mémoire de l’écran ; aucun envoi de réponses ni paiement n’est intégré. Les conditions de traitement des futures données devront être validées avant l’ouverture du service.</p>
+          <h2 id="verification" className="text-lg font-bold text-[#243E5A]">Vérification des documents</h2><p className="mt-2">Le mécanisme de vérification par QR et empreinte du PDF est en démonstration locale. Aucun document commercial n’est délivré.</p>
+          <a href="/verification" className="mt-2 inline-block font-semibold underline">Essayer la page de vérification</a><h2 id="confidentialite" className="mt-6 text-lg font-bold text-[#243E5A]">Confidentialité</h2><p className="mt-2">Le prototype conserve les réponses uniquement dans la mémoire de l’écran ; aucun envoi de réponses ni paiement n’est intégré. Les conditions de traitement des futures données devront être validées avant l’ouverture du service.</p>
         </section>
       </main>
       <footer className="border-t border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-600">AI-Declared — version de travail non commerciale. Non certification officielle.</footer>
