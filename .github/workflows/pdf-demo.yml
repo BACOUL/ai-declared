@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Tests du générateur et du moteur
-        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs
+        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs tests/measures.test.mjs
       - name: Générer le PDF fictif
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
@@ -32,14 +32,19 @@ jobs:
           pdf=artifacts/ai-declared/dossier-exemple.pdf
           actual=$(pdfinfo "$pdf" | awk '/^Pages:/{print $2}')
           expected=$(node -p "require('./artifacts/ai-declared/metadata.json').expectedPages")
+          echo "Document principal : $actual pages, $expected attendues"
+          pdftoppm -r 120 -png "$pdf" artifacts/ai-declared/page
           test "$actual" = "$expected"
           pdftotext "$pdf" artifacts/ai-declared/dossier-exemple.txt
           grep -q 'EXEMPLE NON VALABLE' artifacts/ai-declared/dossier-exemple.txt
           grep -q '2026-12-02' artifacts/ai-declared/dossier-exemple.txt
-          pdftoppm -r 120 -png "$pdf" artifacts/ai-declared/page
           annex=artifacts/ai-declared/annexe-exemple.pdf
-          test "$(pdfinfo "$annex" | awk '/^Pages:/{print $2}')" = "$(node -p "require('./artifacts/ai-declared/metadata.json').expectedAnnexPages")"
+          annex_actual=$(pdfinfo "$annex" | awk '/^Pages:/{print $2}')
+          annex_expected=$(node -p "require('./artifacts/ai-declared/metadata.json').expectedAnnexPages")
+          echo "Annexe : $annex_actual pages, $annex_expected attendues"
+          test "$annex_actual" = "$annex_expected"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ai-declared-pdf-demo
           path: artifacts/ai-declared/

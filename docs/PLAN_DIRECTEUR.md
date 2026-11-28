@@ -70,3 +70,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 
 - [x] V0.3 : contenu de la déclaration de transparence IA centré sur les mesures déclarées et références réglementaires ; schéma prototype de mesures, cas fictif et tests ajoutés.
 - [ ] Formulaire complémentaire de mesures, validation juridique et CI/rendu réel V0.3. Pas de vente.
+
+## Collecte des mesures et recette PDF — 28/11/2026
+- [x] CI V0.3 : 43 tests Node réussis ; génération exécutée, contrôle pagination échoué. Ne pas considérer le rendu validé.
+- [x] Formulaire complémentaire limité aux obligations applicables/transitoires, contrôles partagés avec le générateur, confirmation déclarative, aucun stockage serveur ni achat.
+- [x] V0.4 : réduction des espacements, sans troncature ; CI affiche le nombre de pages réel et conserve les fichiers même si échec.
+- [ ] Confirmer CI V0.4, inspecter pages et tester cas longs ; intégration serveur, signature et validation juridique restent nécessaires.
