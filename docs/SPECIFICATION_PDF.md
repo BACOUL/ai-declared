@@ -44,3 +44,6 @@ Ce cas ne constitue ni une évaluation complète ni une décision de conformité
 - Logo original `public/logo.png` récupéré de `BACOUL/ai-scope` v1, blob 40f29a100dcd2003b6f8fb78b37e4540a1f289a3, contrôlé visuellement, sans retouche.
 - Maquette HTML imprimable `public/sample-ai-declared.html` : quatre sections A4, exemple fictif, vérification inactive explicitement indiquée. Ce n'est pas le moteur de rendu PDF final. Tester impression Chromium, pagination, débordements, contrastes et traductions avant validation.
 - Prévoir police de corps confortable, pagination fluide et absence de troncature (ne pas reproduire overflow:hidden du modèle Certif-Scope). Ne pas afficher un QR factice ni une signature fictive.
+
+## Arbitrage de présentation — 28/11/2026
+Le format de quatre pages décrit ci-dessus est remplacé : attestation principale deux pages, inspirée du PDF public Certif-Scope https://www.certif-scope.com/api/sample ; annexe indépendante pour actions, mentions et détails déclarés. Le dossier commercial reste le produit complet. Aucun score de conformité, aucune signature ou QR factices. Le logo et la palette AI Declared restent inchangés.

@@ -34,9 +34,11 @@ jobs:
           expected=$(node -p "require('./artifacts/ai-declared/metadata.json').expectedPages")
           test "$actual" = "$expected"
           pdftotext "$pdf" artifacts/ai-declared/dossier-exemple.txt
-          grep -q 'MAQUETTE' artifacts/ai-declared/dossier-exemple.txt
+          grep -q 'EXEMPLE NON VALABLE' artifacts/ai-declared/dossier-exemple.txt
           grep -q '2026-12-02' artifacts/ai-declared/dossier-exemple.txt
           pdftoppm -r 120 -png "$pdf" artifacts/ai-declared/page
+          annex=artifacts/ai-declared/annexe-exemple.pdf
+          test "$(pdfinfo "$annex" | awk '/^Pages:/{print $2}')" = "$(node -p "require('./artifacts/ai-declared/metadata.json').expectedAnnexPages")"
       - uses: actions/upload-artifact@v4
         with:
           name: ai-declared-pdf-demo

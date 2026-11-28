@@ -61,3 +61,9 @@ Date : 28 novembre 2026. Branche de travail uniquement, aucune ouverture commerc
 - [x] Script de rendu Chromium et tests de sécurité/structure, fixture fictive uniquement.
 - [ ] Exécuter le rendu réel, vérifier le nombre de pages et inspecter les images (CI prévue), puis adapter aux cas longs.
 - [ ] Valider infrastructure de génération serveur, champs payants, signature, accès privé, traductions et revue juridique. Aucun endpoint commercial ouvert.
+
+## Correction graphique sur le PDF public Certif-Scope
+- [x] Comparaison des deux pages du PDF réellement diffusé sur certif-scope.com/api/sample.
+- [x] V0.2 : attestation principale 2 pages, annexe opérationnelle distincte, modèle proche de la mise en page publique.
+- [ ] Rendu et inspection visuelle V0.2 avant validation. La CI V0.1 était verte mais le format rapport est écarté.
+- [ ] QR et signature réels, uniquement après implémentation du dispositif de vérification.
