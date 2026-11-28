@@ -19,14 +19,14 @@ export default function FAQFR({ copy = FR_HOME_COPY }: { copy?: HomeContent }) {
       data-section="faq"
       className="relative w-full bg-white py-12 md:py-16"
     >
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white via-[#F8FAFC] to-[#F3FBFC]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-white via-[#F8FAFC] to-[#EEF3F9]" />
 
       <div className="mx-auto max-w-4xl px-6">
-        <p className="mx-auto mb-5 inline-flex items-center rounded-full border border-[#0B3A63]/10 bg-white/90 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B3A63]/75 shadow-sm md:text-xs">
+        <p className="mx-auto mb-5 inline-flex items-center rounded-full border border-[#243E5A]/10 bg-white/90 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#243E5A]/75 shadow-sm md:text-xs">
           {copy.faqEyebrow}
         </p>
 
-        <h2 className="mb-5 text-center text-3xl font-extrabold tracking-tight text-[#0B3A63] md:text-4xl">
+        <h2 className="mb-5 text-center text-3xl font-extrabold tracking-tight text-[#243E5A] md:text-4xl">
           {copy.faqTitle}
         </h2>
 
@@ -43,7 +43,7 @@ export default function FAQFR({ copy = FR_HOME_COPY }: { copy?: HomeContent }) {
               <div
                 key={`faq-fr-${i}-${item.q}`}
                 role="listitem"
-                className="overflow-hidden rounded-[20px] border border-[#0B3A63]/10 bg-white shadow-sm"
+                className="overflow-hidden rounded-[20px] border border-[#243E5A]/10 bg-white shadow-sm"
               >
                 <button
                   id={btnId}
@@ -51,14 +51,14 @@ export default function FAQFR({ copy = FR_HOME_COPY }: { copy?: HomeContent }) {
                   onClick={() => toggle(i)}
                   aria-expanded={open === i}
                   aria-controls={panelId}
-                  className="flex w-full items-start justify-between gap-4 px-6 py-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1FB6C1]"
+                  className="flex w-full items-start justify-between gap-4 px-6 py-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5F86B3]"
                 >
-                  <span className="font-semibold leading-relaxed text-[#0B3A63]">
+                  <span className="font-semibold leading-relaxed text-[#243E5A]">
                     {item.q}
                   </span>
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 shrink-0 text-xl font-semibold text-[#1FB6C1]"
+                    className="mt-0.5 shrink-0 text-xl font-semibold text-[#243E5A]"
                   >
                     {open === i ? "−" : "+"}
                   </span>
@@ -82,14 +82,14 @@ export default function FAQFR({ copy = FR_HOME_COPY }: { copy?: HomeContent }) {
         <div className="mt-10 text-center">
           <a
             href={copy.links.guide}
-            className="inline-flex items-center rounded-full border border-[#0B3A63]/10 bg-white px-4 py-2 text-sm font-semibold text-[#0B3A63] shadow-sm transition-colors hover:border-[#1FB6C1]/30 hover:text-[#1FB6C1]"
+            className="inline-flex items-center rounded-full border border-[#243E5A]/10 bg-white px-4 py-2 text-sm font-semibold text-[#243E5A] shadow-sm transition-colors hover:border-[#5F86B3]/30 hover:text-[#243E5A]"
             aria-label={copy.guideLink}
           >
             {copy.guideLink}
           </a>
         </div>
 
-        <div className="mx-auto mt-10 max-w-3xl rounded-[20px] border border-[#0B3A63]/10 bg-white/90 p-5 shadow-sm md:p-6">
+        <div className="mx-auto mt-10 max-w-3xl rounded-[20px] border border-[#243E5A]/10 bg-white/90 p-5 shadow-sm md:p-6">
           <p className="text-center text-xs leading-relaxed text-[#64748B] md:text-sm">
             {copy.faqLimits}
           </p>
