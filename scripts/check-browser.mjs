@@ -27,17 +27,26 @@ try{
    assert.equal(await page.locator("h1").count(),1,`h1 unique ${path}`);
   }
   await page.goto(origin+"/fr");
+  await page.screenshot({path:dir+"/before-menu-"+width+".png",fullPage:true,animations:"disabled"});
   if(width<1280){
-   const button=page.getByRole("button",{name:"Ouvrir le menu",exact:true});
-   await button.click();
-   assert.equal(await button.getAttribute("aria-expanded"),"true");
-   await page.keyboard.press("Escape");
+   const button=page.locator('button[aria-controls="mobile-navigation"]');
+   assert.equal(await button.count(),1);
+   await button.waitFor({state:"visible"});
+   assert.equal(await button.getAttribute("aria-label"),"Ouvrir le menu");
    assert.equal(await button.getAttribute("aria-expanded"),"false");
+   await button.click();
+   await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="true");
+   assert.equal(await button.getAttribute("aria-label"),"Fermer le menu");
+   assert.ok(await page.getByRole("navigation",{name:"Navigation mobile"}).isVisible());
+   await page.keyboard.press("Escape");
+   await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="false");
+   assert.equal(await button.getAttribute("aria-label"),"Ouvrir le menu");
+   assert.equal(await page.getByRole("navigation",{name:"Navigation mobile"}).count(),0);
    assert.ok(await button.evaluate(e=>document.activeElement===e));
    await button.click();
    await page.getByRole("navigation",{name:"Navigation mobile"}).getByRole("link",{name:"La déclaration",exact:true}).click();
    await page.waitForURL("**/fr/product");
-   assert.equal(await button.getAttribute("aria-expanded"),"false");
+   await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="false");
    await page.goto(origin+"/fr");
   }
   await page.screenshot({path:dir+"/home-"+width+".png",fullPage:true,animations:"disabled"});
