@@ -19,13 +19,13 @@ async function run(mode,check){
 }
 function issue(body=input,extra={}){return fetch(origin+"/api/demo/issue",{method:"POST",headers:{...headers,...extra},body:JSON.stringify(body),signal:AbortSignal.timeout(120000)});}
 await run("start",async()=>{
- const pages=["/","/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification"];
+ const pages=["/","/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification","/verify"];
  for(const path of pages){const response=await fetch(origin+path);assert.equal(response.status,200,"Page "+path);const html=await response.text();assert.ok(html.includes("AI-Declared")||html.includes("AI Declared"),"Marque "+path);assert.match(html,/<meta name="robots" content="noindex, nofollow"/,"Indexation bloquée "+path);}
  const specimen=await fetch(origin+"/api/demo/sample");assert.equal(specimen.status,200);assert.match(specimen.headers.get("content-type")||"",/text\/html/);const specimenHtml=await specimen.text();assert.match(specimenHtml,/DÉCLARATION DE TRANSPARENCE IA/);assert.match(specimenHtml,/EXEMPLE NON VALABLE/);assert.ok(specimenHtml.includes("AD-DEMO-2026-001"));
  for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf"]){const pdf=await fetch(origin+"/specimens/"+name);assert.equal(pdf.status,200);assert.match(pdf.headers.get("content-type")||"",/application\/pdf/);assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0,5).toString(),"%PDF-");}
  const img=await fetch(origin+"/specimens/declaration-preview.webp");assert.equal(img.status,200);assert.match(img.headers.get("content-type")||"",/image\/webp/);
  assert.equal((await fetch(origin+"/fr/page-qui-n-existe-pas")).status,404);
- console.log("17 pages, spécimen actuel, non-indexation et page 404 : OK");
+ console.log("18 pages, spécimen actuel, non-indexation et page 404 : OK");
 
  assert.deepEqual(await (await fetch(origin+"/api/demo/issue")).json(),{enabled:false,mode:"disabled"});
  assert.equal((await issue()).status,503,"Production : génération interdite, même avec activation locale");
@@ -46,6 +46,8 @@ await run("dev",async()=>{
  const pdf=Buffer.from(out.pdf,"base64"),annex=Buffer.from(out.annex,"base64");
  assert.ok(pdf.length>10000);assert.ok(annex.length>10000);
  assert.equal(annex.subarray(0,5).toString(),"%PDF-");
+ const publicQr=new URL(out.qrUrl);assert.equal(publicQr.origin,origin);assert.equal(publicQr.pathname,"/verify");assert.equal(publicQr.searchParams.get("id"),out.documentId);assert.equal(publicQr.searchParams.size,1);
+ const guide=await fetch(publicQr);assert.equal(guide.status,200);assert.match(await guide.text(),/Le QR code ne prouve pas/);
  const qr=new URL(out.verificationUrl);
  assert.equal(qr.origin,origin);assert.equal(qr.searchParams.get("ref"),out.token);
  const v=await fetch(origin+"/api/verification?ref="+out.token);

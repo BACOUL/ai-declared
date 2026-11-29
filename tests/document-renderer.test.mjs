@@ -17,3 +17,10 @@ test("measure description escapes markup",()=>{const d=buildDraft({...args,decla
 
 test("private declarant name is confined to annex",()=>{const d=buildDraft(args);assert.ok(d.annexHtml.includes("Camille Exemple (fictif)"));assert.ok(!d.html.includes("Camille Exemple (fictif)"));assert.ok(d.html.includes("Responsable conformité"));});
 test("no declaration without authority",()=>assert.throws(()=>buildDraft({...args,authorized:false})));
+test("reference QR points to matching document only",()=>{
+ const qrDataUrl="data:image/png;base64,iVBORw0KGgo=";
+ const d=buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id="+args.documentId,qrDataUrl}});
+ assert.match(d.html,/QR · référence du document/);
+ assert.throws(()=>buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id=AD-DEMO-OTHER",qrDataUrl}}));
+ assert.throws(()=>buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id="+args.documentId+"&ref=private",qrDataUrl}}));
+});

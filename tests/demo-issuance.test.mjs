@@ -20,7 +20,8 @@ function setup(){
 test("portable orchestration links HTTPS QR, PDF and registry without private inputs",async()=>{
  const {adapters,calls,records}=setup();const r=await issueDemo(input,adapters);
  assert.match(r.verificationUrl,/^https:\/\/preview\.example\.org\/verification\?ref=[a-f0-9]{48}$/);
- assert.deepEqual(calls,[r.verificationUrl,"declaration","annexe","store"]);
+ assert.equal(r.qrUrl,"https://preview.example.org/verify?id="+r.documentId);
+ assert.deepEqual(calls,[r.qrUrl,"declaration","annexe","store"]);
  assert.equal(records[0].token,r.token);assert.equal(records[0].sha256,digestPdf(Buffer.from(r.pdf,"base64")));
  assert.equal(records[0].status,"demo");
  assert.deepEqual(Object.keys(records[0]).sort(),["token","documentId","issuedDate","organization","system","sha256","status","schemaVersion"].sort());

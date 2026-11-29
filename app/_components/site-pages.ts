@@ -15,7 +15,7 @@ export const pages={
       ],
       [
         "Authenticité documentaire",
-        "Le QR et l’empreinte SHA-256 sont conçus pour vérifier l’origine et l’intégrité du fichier enregistré. Ils ne démontrent ni la conformité du système ni l’exactitude des réponses."
+        "Le QR renvoie à la page de vérification et affiche la référence du document. Il ne prouve pas l’authenticité du fichier. Les contrôles d’intégrité restent en test, sans garantie de conformité."
       ],
       [
         "Avant utilisation",

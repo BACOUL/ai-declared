@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect,useRef,useState} from "react";
-const links=[["La déclaration","/fr/product"],["AI Act","/fr/reglementation"],["Méthodologie","/fr/methodologie"],["Offre","/fr/pricing"],["FAQ","/fr/faq"],["Vérifier","/verification"],["Contact","/fr/contact"]] as const;
+const links=[["La déclaration","/fr/product"],["AI Act","/fr/reglementation"],["Méthodologie","/fr/methodologie"],["Offre","/fr/pricing"],["FAQ","/fr/faq"],["Vérifier","/verify"],["Contact","/fr/contact"]] as const;
 export default function SiteHeader(){
  const [open,setOpen]=useState(false);const button=useRef<HTMLButtonElement>(null);const pathname=usePathname();
  useEffect(()=>{setOpen(false);},[pathname]);

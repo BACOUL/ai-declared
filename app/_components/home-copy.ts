@@ -111,7 +111,7 @@ export const FR_HOME_COPY = {
     "Transparence et traçabilité",
     "Obligations à examiner"
   ],
-  "verifyLink": "Vérification prévue",
+  "verifyLink": "Vérification documentaire",
   "privacyLink": "Confidentialité",
   "backTop": "Retour en haut",
   "links": {
@@ -120,7 +120,7 @@ export const FR_HOME_COPY = {
     "methodology": "/fr/methodologie",
     "guide": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
     "pricing": "/fr/pricing",
-    "verify": "/verification",
+    "verify": "/verify",
     "privacy": "/fr/privacy"
   }
 };

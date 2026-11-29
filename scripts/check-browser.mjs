@@ -14,7 +14,7 @@ async function checkPreview(page){const image=page.locator('img[src="/specimens/
 try{
  let ready=false;for(let i=0;i<60;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}await delay(1000)}assert.ok(ready);
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
- const paths=["/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification"];
+ const paths=["/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification","/verify"];
  for(const width of [360,390,768,1440]){
   const page=await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500});
   const errors=[];page.on("pageerror",e=>errors.push(String(e)));
@@ -27,6 +27,9 @@ try{
    assert.equal(await page.locator("main").count(),1,`main unique ${path}`);
    assert.equal(await page.locator("h1").count(),1,`h1 unique ${path}`);
   }
+  await page.goto(origin+"/verify?id=AD-DEMO-TEST-1");
+  assert.ok(await page.getByText("AD-DEMO-TEST-1",{exact:true}).isVisible());
+  assert.ok(await page.getByText("Le QR code ne prouve pas", {exact:false}).isVisible());
   await page.goto(origin+"/fr");
   await page.screenshot({path:dir+"/before-menu-"+width+".png",fullPage:true,animations:"disabled"});
   if(width<1280){

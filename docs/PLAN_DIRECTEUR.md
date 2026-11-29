@@ -178,3 +178,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 ## Serveur de délivrance de test — 29/11/2026
 - [x] Serveur HTTP interne de démonstration, authentification, scénario fictif fermé, quota durable avant rendu, adaptateur psql et rendu Chromium réel, recette intégrée CI sur base éphémère.
 - [ ] Confirmer CI et environnement sandbox ; provisionner un hébergement isolé après choix des coûts, droits SQL et secrets, relier le site via proxy authentifié et vérifier QR HTTPS. Aucun paiement, aucun accès commercial.
+
+
+## QR code — décision utilisateur du 29/11/2026
+- [x] Référence Certif-Scope main : src/app/api/attestation/issue/route.ts et src/app/verify/page.tsx. QR vers /verify?id=identifiant ; aucun registre public nécessaire à cette page. La signature Ed25519 de Certif-Scope est distincte du QR et n'est pas reprise ni revendiquée.
+- [x] AI-Declared : page publique explicative, identifiant distinct du jeton de registre, QR des PDF de test vers /verify, aucune donnée privée dans l'URL. Registre historique maintenu pour la recette interne /verification, indépendant du scan public. Navigation et tests adaptés.
+- [ ] Confirmer CI, définir l'origine commerciale stable et régénérer les spécimens publics ; vérifier physiquement le QR sur téléphone. Décider du mécanisme d'authenticité réel avant ouverture ; un lien seul ne prouve pas l'authenticité. Paiement en dernier.

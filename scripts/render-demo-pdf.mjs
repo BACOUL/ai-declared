@@ -1,6 +1,6 @@
 import {readFile,mkdir,writeFile,stat} from "node:fs/promises";
 import {resolve} from "node:path";
-import {newToken,verificationUrl,demoRecord} from "../app/_lib/verification.mjs";
+import {newToken,documentQrUrl,demoRecord} from "../app/_lib/verification.mjs";
 import {spawnSync} from "node:child_process";
 import {buildDraft,PDF_TEMPLATE_VERSION} from "../app/_lib/document-renderer.mjs";
 import {sampleAnswers,sampleIdentity} from "./sample-document.mjs";
@@ -8,7 +8,7 @@ const dir=resolve("artifacts/ai-declared");
 await mkdir(dir,{recursive:true});
 const logoDataUrl="data:image/png;base64,"+(await readFile(new URL("../public/logo.png",import.meta.url))).toString("base64");
 const token=newToken();
-const url=verificationUrl(process.env.AI_DECLARED_DEMO_ORIGIN||"http://localhost:3000",token);
+const url=documentQrUrl(process.env.AI_DECLARED_DEMO_ORIGIN||"http://localhost:3000",sampleIdentity.documentId);
 const qrPath=resolve(dir,"qr-demo.png");
 const qr=spawnSync("qrencode",["-o",qrPath,"-s","6","-m","4",url],{encoding:"utf8",timeout:10000});
 if(qr.error||qr.status!==0)throw Error("qrencode requis pour la démonstration");

@@ -1,4 +1,4 @@
-import {newToken,verificationUrl,demoRecord,digestPdf} from "./verification.mjs";
+import {newToken,verificationUrl,documentQrUrl,demoRecord,digestPdf} from "./verification.mjs";
 import {buildDraft} from "./document-renderer.mjs";
 import {validateIdentity} from "./identity.mjs";
 const LIMIT=5*1024*1024;
@@ -13,13 +13,14 @@ export function validateDemoInput(input){
 export async function issueDemo(input,{origin,logoDataUrl,makeQr,render,store,now=new Date()}={}){
  const identity=validateDemoInput(input);
  if(typeof makeQr!=="function"||typeof render!=="function"||typeof store!=="function")throw Error("Adaptateurs de démonstration requis");
- const token=newToken(),documentId="AD-DEMO-"+token.slice(0,20).toUpperCase(),issuedDate=now.toISOString().slice(0,10);
+ const token=newToken(),documentId="AD-DEMO-"+newToken().slice(0,20).toUpperCase(),issuedDate=now.toISOString().slice(0,10);
  const url=verificationUrl(origin,token);
  const base={...identity,answers:input.answers,declaredMeasures:input.declaredMeasures,documentId,issuedDate,logoDataUrl};
  // Reject invalid answers and measures before invoking any rendering adapter.
  buildDraft(base);
- const qrDataUrl=await makeQr(url);
- const draft=buildDraft({...base,verificationDemo:{url,qrDataUrl}});
+ const qrUrl=documentQrUrl(origin,documentId);
+ const qrDataUrl=await makeQr(qrUrl);
+ const draft=buildDraft({...base,verificationDemo:{url:qrUrl,qrDataUrl}});
  async function checkedRender(name,html,expected){
   const result=await render({name,html,expectedPages:expected});
   if(!result||result.pages!==expected||!Buffer.isBuffer(result.pdf)||result.pdf.length<10000||result.pdf.length>LIMIT)throw Error("Rendu PDF de démonstration non conforme");
@@ -32,5 +33,5 @@ export async function issueDemo(input,{origin,logoDataUrl,makeQr,render,store,no
  // No private PDF, personal declarant, or answers sent to the registry adapter.
  // Return files only after successful registry persistence.
  await store(record);
- return {documentId,token,verificationUrl:url,pdf:pdf.toString("base64"),annex:annex.toString("base64")};
+ return {documentId,token,verificationUrl:url,qrUrl,pdf:pdf.toString("base64"),annex:annex.toString("base64")};
 }

@@ -11,3 +11,11 @@ export function lookupDemo(record,token){
  if(!TOKEN_PATTERN.test(token)||!record||record.token!==token||record.status!=="demo"||record.schemaVersion!==1||!/^AD-DEMO-[A-Z0-9-]{1,40}$/.test(record.documentId)||!/^([a-f0-9]{64})$/.test(record.sha256))return null;
  return {documentId:record.documentId,issuedDate:record.issuedDate,organization:record.organization,system:record.system,sha256:record.sha256,status:"demo"};
 }
+
+// Public QR: reference only, independent of the test registry.
+export function documentQrUrl(origin,documentId){
+ if(typeof documentId!=="string"||!/^AD-DEMO-[A-Z0-9-]{1,40}$/.test(documentId))throw Error("Référence de démonstration invalide");
+ const u=new URL(origin);
+ if(u.username||u.password||u.pathname!=="/"||u.search||u.hash||!(u.protocol==="https:"||(u.protocol==="http:"&&["localhost","127.0.0.1"].includes(u.hostname))))throw Error("Origine de test invalide");
+ return new URL("/verify?id="+encodeURIComponent(documentId),u).href;
+}
