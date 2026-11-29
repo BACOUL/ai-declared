@@ -173,3 +173,8 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Les six workflows f489c419 réussissent ; Vercel preview READY.
 - [x] Migration dédiée ad_demo, jetons hachés, consentement, expiration, purge et plafond de stockage, adaptateur paramétré et recettes de confidentialité ; UI respecte la disponibilité effective de la route locale et propose le spécimen si désactivée.
 - [ ] Confirmer CI, configurer base et worker isolés, quota avant rendu, accès restreint, purge planifiée, recette HTTPS. Aucun hébergement supplémentaire provisionné ; Stripe en dernier.
+
+
+## Serveur de délivrance de test — 29/11/2026
+- [x] Serveur HTTP interne de démonstration, authentification, scénario fictif fermé, quota durable avant rendu, adaptateur psql et rendu Chromium réel, recette intégrée CI sur base éphémère.
+- [ ] Confirmer CI et environnement sandbox ; provisionner un hébergement isolé après choix des coûts, droits SQL et secrets, relier le site via proxy authentifié et vérifier QR HTTPS. Aucun paiement, aucun accès commercial.
