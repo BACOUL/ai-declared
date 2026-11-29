@@ -167,3 +167,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Les six workflows du commit a6a5cd87 sont réussis, y compris audit bloquant des dépendances actives.
 - [x] Moteur de délivrance fictive découplé du rendu et du stockage locaux ; route locale conservée, contrôles de pagination et intégrité, enregistrement avant remise des documents, tests de défaillance et spécification hébergée.
 - [ ] Confirmer CI de cette refactorisation, intégrer les adaptateurs hébergés dans un environnement isolé, registre de test distinct et accès restreint ; recette HTTPS et validation juridique. Aucun service commercial, Stripe en dernier.
+
+
+## Registre de démonstration séparé — 29/11/2026
+- [x] Les six workflows f489c419 réussissent ; Vercel preview READY.
+- [x] Migration dédiée ad_demo, jetons hachés, consentement, expiration, purge et plafond de stockage, adaptateur paramétré et recettes de confidentialité ; UI respecte la disponibilité effective de la route locale et propose le spécimen si désactivée.
+- [ ] Confirmer CI, configurer base et worker isolés, quota avant rendu, accès restreint, purge planifiée, recette HTTPS. Aucun hébergement supplémentaire provisionné ; Stripe en dernier.

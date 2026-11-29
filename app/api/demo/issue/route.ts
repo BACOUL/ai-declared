@@ -3,6 +3,7 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer"};
 const respond=(body:unknown,status:number)=>Response.json(body,{status,headers});
+export async function GET(){return respond({enabled:localDemoAllowed(),mode:localDemoAllowed()?"local":"disabled"},200);}
 export async function POST(request:Request){
  // Opt-in local development only. No public generation endpoint in Preview or production.
  if(!localDemoAllowed())return respond({error:"Génération locale désactivée sur cet environnement."},503);

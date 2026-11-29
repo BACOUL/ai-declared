@@ -27,11 +27,13 @@ await run("start",async()=>{
  assert.equal((await fetch(origin+"/fr/page-qui-n-existe-pas")).status,404);
  console.log("17 pages, spécimen actuel, non-indexation et page 404 : OK");
 
+ assert.deepEqual(await (await fetch(origin+"/api/demo/issue")).json(),{enabled:false,mode:"disabled"});
  assert.equal((await issue()).status,503,"Production : génération interdite, même avec activation locale");
  assert.equal((await fetch(origin+"/api/verification?ref="+"a".repeat(48))).status,503);
  console.log("Verrouillage production : OK");
 });
 await run("dev",async()=>{
+ assert.deepEqual(await (await fetch(origin+"/api/demo/issue")).json(),{enabled:true,mode:"local"});
  assert.equal((await issue(input,{origin:"https://example.invalid"})).status,403);
  assert.equal((await issue({...input,identity:{...identity,confirmed:false}})).status,422);
  assert.equal((await issue({...input,identity:{...identity,organization:"Entreprise réelle"}})).status,422);
