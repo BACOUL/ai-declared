@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node scripts/check-public-specimens.mjs
       - run: npm run build
       - name: Installer les outils PDF pour la recette HTTP
         run: sudo apt-get update -qq && sudo apt-get install -y -qq qrencode poppler-utils
