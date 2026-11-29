@@ -155,3 +155,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [ ] Confirmer les nouveaux tests et inspecter les captures, vérifier SHA-256 des fichiers déposés par CI, corriger dépendances. Aucun paiement, aucun déploiement commercial.
 
 - [x] Candidat de sécurité isolé ajouté : Next.js et eslint-config-next 16.4.6, correction npm sans force, audit résiduel, npm ci, compilation et tests de compatibilité. Export du lockfile uniquement après tests ; ne pas modifier la dépendance active tant que le candidat n'est pas contrôlé. Vérification SHA-256 des trois fichiers publics intégrée au build.
+
+
+## Intégration du candidat de sécurité — 29/11/2026
+- [x] Workflow 46248488553, job 141301015404 : 0 vulnérabilité npm en production et au total, npm ci et compilation réussis, 90/90 tests. Fichiers exportés après tests, taille et SHA-256 vérifiés avant intégration.
+- [x] Intégration atomique de package.json et package-lock.json (Next.js et eslint-config-next 16.4.6) sur la branche de travail. Audit des dépendances actives désormais bloquant si le total est non nul.
+- [ ] Confirmer les nouveaux contrôles CI et le preview Vercel ; ne pas assimiler l'audit npm à une validation de sécurité complète. Délivrance hébergée, validation juridique, langues et SEO restent ouverts. Paiement en dernier, main inchangée.

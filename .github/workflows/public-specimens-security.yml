@@ -19,6 +19,9 @@ jobs:
           npm audit --omit=dev --json > artifacts/security/production.json || true
           npm audit --json > artifacts/security/full.json || true
           node -e 'for(const n of ["production","full"]){const a=require("./artifacts/security/"+n+".json");if(a.error||!a.metadata)throw Error("Audit npm indisponible");console.log("AUDIT "+n+" "+JSON.stringify(a.metadata.vulnerabilities));for(const [k,v] of Object.entries(a.vulnerabilities||{}))console.log("DEPENDENCY "+n+" "+JSON.stringify({name:k,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));}'
+      - name: Exiger zéro vulnérabilité npm sur les dépendances actives
+        run: |
+          node -e 'for(const n of ["production","full"]){const a=require("./artifacts/security/"+n+".json");if(a.error||!a.metadata||a.metadata.vulnerabilities.total!==0)throw Error("Audit non conforme : "+n);}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
