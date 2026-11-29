@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Tests du générateur et du moteur
-        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs tests/measures.test.mjs tests/evidence-guidance.test.mjs tests/identity.test.mjs tests/verification.test.mjs
+        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs tests/measures.test.mjs tests/evidence-guidance.test.mjs tests/identity.test.mjs tests/verification.test.mjs tests/demo-issuance.test.mjs
       - name: Installer qrencode et poppler
         run: sudo apt-get update -qq && sudo apt-get install -y -qq qrencode poppler-utils
       - name: Générer le PDF fictif

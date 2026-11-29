@@ -161,3 +161,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Workflow 46248488553, job 141301015404 : 0 vulnérabilité npm en production et au total, npm ci et compilation réussis, 90/90 tests. Fichiers exportés après tests, taille et SHA-256 vérifiés avant intégration.
 - [x] Intégration atomique de package.json et package-lock.json (Next.js et eslint-config-next 16.4.6) sur la branche de travail. Audit des dépendances actives désormais bloquant si le total est non nul.
 - [ ] Confirmer les nouveaux contrôles CI et le preview Vercel ; ne pas assimiler l'audit npm à une validation de sécurité complète. Délivrance hébergée, validation juridique, langues et SEO restent ouverts. Paiement en dernier, main inchangée.
+
+
+## Délivrance portable de test — 29/11/2026
+- [x] Les six workflows du commit a6a5cd87 sont réussis, y compris audit bloquant des dépendances actives.
+- [x] Moteur de délivrance fictive découplé du rendu et du stockage locaux ; route locale conservée, contrôles de pagination et intégrité, enregistrement avant remise des documents, tests de défaillance et spécification hébergée.
+- [ ] Confirmer CI de cette refactorisation, intégrer les adaptateurs hébergés dans un environnement isolé, registre de test distinct et accès restreint ; recette HTTPS et validation juridique. Aucun service commercial, Stripe en dernier.
