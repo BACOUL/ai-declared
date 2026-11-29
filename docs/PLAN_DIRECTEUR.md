@@ -189,3 +189,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 ## Parcours commercial — 29/11/2026
 - [x] Tarif de lancement accepté : 79 € HT par système IA. Diagnostic gratuit, proposition conditionnelle et bouton explicite après résultat, formulaire de préparation et remplissage fictif. Aperçu personnalisé du dossier principal et de l'annexe dans le navigateur, impression PDF native sans paiement, QR/signature inactifs dans cet aperçu. Cas hors périmètre bloqués ; prix partagé avec la page Offre.
 - [ ] Confirmer compilation et parcours navigateur mobile, connecter la délivrance PDF automatique et définir le mécanisme d'authenticité définitif. Stripe toujours en dernier.
+
+
+## Arbitrage commercial et renforcement de la déclaration — 29/11/2026
+- [x] Tarif unitaire décidé : 89 € HT par système IA, même principe que Certif-Scope. Source de prix centralisée, aucun encaissement.
+- [x] PDF v0.7 : synthèse personnalisée plutôt que ratio de conformité, identification professionnelle facultative, engagement formel de l'organisation, réexamen, QR documentaire, distinction entre référence et authenticité. Annexe : état, échéance pertinente, pilote à désigner, justificatifs et libellés complets des réponses. Aucun identifiant ou mandat prétendument vérifié.
+- [ ] Confirmer compilation, pagination sur cas simples et complexes, recette navigateur (échec précédent à diagnostiquer), régénérer et intégrer les PDF publics puis valider visuellement. Signature propre AI-Declared non active ; revue juridique et délivrance commerciale toujours bloquées.

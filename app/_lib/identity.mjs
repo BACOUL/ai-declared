@@ -1,7 +1,8 @@
-export const IDENTITY_VERSION="ad-identity-0.1";
+export const IDENTITY_VERSION="ad-identity-0.2";
 export const IDENTITY_FIELDS=[
  {key:"organization",label:"Raison sociale",max:120},
  {key:"country",label:"Pays de l'organisation",max:80},
+ {key:"companyId",label:"Identifiant professionnel (SIREN, registre local, facultatif)",max:60,optional:true},
  {key:"system",label:"Système IA et version",max:120},
  {key:"purpose",label:"Finalité et contexte d'utilisation",max:180},
  {key:"declarant",label:"Nom du déclarant habilité",max:100},
@@ -13,7 +14,7 @@ export function validateIdentity(input){
  const allowed=[...IDENTITY_FIELDS.map(f=>f.key),"authorized","confirmed"];
  if(Object.keys(input).some(k=>!allowed.includes(k)))throw Error("Champ d'identification inattendu");
  const out={};
- for(const f of IDENTITY_FIELDS){const v=input[f.key];if(typeof v!=="string"||!v.trim()||v.length>f.max||/[\u0000-\u001f\u007f]/.test(v))throw Error("Renseignez : "+f.label);out[f.key]=v.trim();}
+ for(const f of IDENTITY_FIELDS){const v=input[f.key];if(f.optional&&(v===undefined||v===""))continue;if(typeof v!=="string"||!v.trim()||v.length>f.max||/[\u0000-\u001f\u007f]/.test(v))throw Error("Renseignez : "+f.label);out[f.key]=v.trim();}
  if(input.authorized!==true||input.confirmed!==true)throw Error("Confirmer l'habilitation et l'exactitude des renseignements");
  return {...out,authorized:true,confirmed:true};
 }

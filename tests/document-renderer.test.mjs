@@ -10,9 +10,9 @@ test("rejects incomplete or sensitive",()=>{assert.throws(()=>buildDraft({...arg
 test("rejects invalid ID and logo",()=>{assert.throws(()=>buildDraft({...args,documentId:"AD-REAL-1"}));assert.throws(()=>buildDraft({...args,logoDataUrl:"https://example.com/logo.png"}));});
 test("draft clear, no false signature",()=>{const d=buildDraft(args);assert.match(d.html,/EXEMPLE NON VALABLE/);assert.match(d.html,/Vérification technique inactive/);assert.ok(!d.html.includes("signatureBase64"));});
 
-test("measures remain declarations, distinct from applicability",()=>{const d=buildDraft(args);assert.match(d.html,/DÉCLARATION DE TRANSPARENCE IA/);assert.match(d.html,/1 \/ 4 mesures déclarées mises en œuvre/);assert.match(d.html,/DEMO-CAPTURE-01/);assert.match(d.annexHtml,/Marquage lisible par machine/);assert.match(d.html,/ni score ni preuve de conformité/);assert.equal(d.assessment.rows.find(r=>r.id==="T50-2").status,"transition");});
+test("measures remain declarations, distinct from applicability",()=>{const d=buildDraft(args);assert.match(d.html,/DÉCLARATION DE TRANSPARENCE IA/);assert.match(d.html,/3 mesure\(s\) à compléter ou à documenter/);assert.match(d.html,/DEMO-CAPTURE-01/);assert.match(d.annexHtml,/Marquage lisible par machine/);assert.match(d.html,/ni score ni preuve de conformité/);assert.equal(d.assessment.rows.find(r=>r.id==="T50-2").status,"transition");});
 test("rejects measures assigned to nonapplicable rules",()=>assert.throws(()=>buildDraft({...args,declaredMeasures:{"T50-3":{status:"implemented",description:"Test"}}})));
-test("missing measures are not invented",()=>{const d=buildDraft({...args,declaredMeasures:{}});assert.match(d.html,/0 \/ 4 mesures déclarées mises en œuvre/);assert.match(d.html,/Mesure à renseigner/);});
+test("missing measures are not invented",()=>{const d=buildDraft({...args,declaredMeasures:{}});assert.match(d.html,/4 mesure\(s\) à compléter ou à documenter/);assert.match(d.html,/Mesure à renseigner/);});
 test("measure description escapes markup",()=>{const d=buildDraft({...args,declaredMeasures:{"T50-1":{status:"implemented",description:"<script>test</script>"}}});assert.match(d.html,/&lt;script&gt;/);assert.ok(!d.html.includes("<script>"));});
 
 test("private declarant name is confined to annex",()=>{const d=buildDraft(args);assert.ok(d.annexHtml.includes("Camille Exemple (fictif)"));assert.ok(!d.html.includes("Camille Exemple (fictif)"));assert.ok(d.html.includes("Responsable conformité"));});
@@ -24,3 +24,5 @@ test("reference QR points to matching document only",()=>{
  assert.throws(()=>buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id=AD-DEMO-OTHER",qrDataUrl}}));
  assert.throws(()=>buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id="+args.documentId+"&ref=private",qrDataUrl}}));
 });
+
+test("credible declaration contains undertaking and optional company ID without exposing signatory",()=>{const d=buildDraft({...args,companyId:"DEMO-ENTREPRISE-001"});assert.match(d.html,/DEMO-ENTREPRISE-001/);assert.match(d.html,/Déclaration de l’organisation/);assert.match(d.html,/Engagement et réexamen/);assert.match(d.html,/Signature numérique non active/);assert.match(d.annexHtml,/Pilote à désigner/);assert.ok(!d.html.includes("Camille Exemple (fictif)"));});

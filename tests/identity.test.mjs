@@ -15,3 +15,5 @@ test("length bounded",()=>assert.throws(()=>validateIdentity({...identity,capaci
 test("no contradiction for sample",()=>assert.deepEqual(checkCoherence(a,sampleIdentity.declaredMeasures),[]));
 test("conflicting literacy declaration flagged",()=>assert.equal(checkCoherence(a,{A4:{status:"not_implemented"}}).length,1));
 test("non documented is not absence of implementation",()=>{const b=evaluate({...sampleAnswers,literacy:"no"},sampleIdentity.issuedDate);assert.deepEqual(checkCoherence(b,{A4:{status:"implemented"}}),[]);});
+
+test("professional ID optional and bounded",()=>{assert.equal(validateIdentity({...identity,companyId:""}).companyId,undefined);assert.equal(validateIdentity({...identity,companyId:"DEMO-001"}).companyId,"DEMO-001");assert.throws(()=>validateIdentity({...identity,companyId:"x".repeat(61)}));});

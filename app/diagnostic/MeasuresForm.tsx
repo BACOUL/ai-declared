@@ -29,7 +29,7 @@ export default function MeasuresForm({assessment,answers}:{assessment:ReturnType
  if(!canPrepare(assessment))return <p className="mt-6 rounded-lg border border-slate-200 p-4 text-sm">Les mesures ne peuvent être renseignées pour préparer un dossier tant que les obligations ne sont pas suffisamment déterminées.</p>;
  const rows=eligibleRows(assessment);
  const resetPreview=()=>{setPreview(null);setIssued(null);setSaved(false);setMessage("");};
- function fillExample(){setIdentity(Object.fromEntries(IDENTITY_FIELDS.map(f=>[f.key,sampleIdentity[f.key]])));setMeasures({});setAuthorized(false);setConfirmed(false);resetPreview();}
+ function fillExample(){setIdentity(Object.fromEntries(IDENTITY_FIELDS.map(f=>[f.key,sampleIdentity[f.key]||""])));setMeasures({});setAuthorized(false);setConfirmed(false);resetPreview();}
  async function createPreview(){
   setPreviewBusy(true);setPreview(null);setMessage("");
   try{

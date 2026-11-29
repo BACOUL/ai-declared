@@ -74,7 +74,7 @@ try{
   await journey.locator(`input[name="${q.id}"][value="${value}"]`).check();
   await journey.getByRole("button",{name:"Continuer",exact:true}).click();answers=applyAnswer(answers,q.id,value);
  }
- const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 79 € HT/});await offer.waitFor();await offer.click();
+ const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 89 € HT/});await offer.waitFor();await offer.click();
  await journey.getByRole("button",{name:"Remplir avec une entreprise fictive"}).click();
  await journey.getByLabel("Je déclare être habilité",{exact:false}).check();
  await journey.getByLabel("Je confirme que ces renseignements",{exact:false}).check();
