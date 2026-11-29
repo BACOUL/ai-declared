@@ -10,6 +10,7 @@ const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","-
 const dir="artifacts/browser";
 await mkdir(dir,{recursive:true});
 let browser;
+async function checkPreview(page){const image=page.locator('img[src="/specimens/declaration-preview.webp"]');await image.scrollIntoViewIfNeeded();await image.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector('img[src="/specimens/declaration-preview.webp"]');return img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>500&&img.getBoundingClientRect().width>100;});assert.ok(await page.getByRole("link",{name:/Télécharger la déclaration PDF/}).isVisible());}
 try{
  let ready=false;for(let i=0;i<60;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}await delay(1000)}assert.ok(ready);
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
@@ -49,18 +50,21 @@ try{
    await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="false");
    await page.goto(origin+"/fr");
   }
+  await checkPreview(page);
   await page.screenshot({path:dir+"/home-"+width+".png",fullPage:true,animations:"disabled"});
   await page.goto(origin+"/fr/product");
+  await checkPreview(page);
+  const appendix=page.getByRole("link",{name:/Télécharger l’annexe PDF fictive/});assert.ok(await appendix.isVisible());
   await page.screenshot({path:dir+"/product-"+width+".png",fullPage:true,animations:"disabled"});
   assert.equal(errors.length,0,errors.join("\n"));
   console.log("Recette navigateur "+width+"px : OK");
   await page.close();
  }
- // Verify the visible product iframe loads the actual specimen, not an outdated mockup.
+ // Verify actual downloadable PDFs on the product page.
  const page=await browser.newPage();
  await page.goto(origin+"/fr/product");
- const frame=page.frameLocator('iframe[title="Aperçu du spécimen fictif de déclaration de transparence IA"]');
- await frame.getByText("DÉCLARATION DE TRANSPARENCE IA",{exact:true}).first().waitFor({state:"attached"});
+ await checkPreview(page);
+ for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf"]){const response=await page.request.get(origin+"/specimens/"+name);assert.equal(response.status(),200);assert.equal((await response.body()).subarray(0,5).toString(),"%PDF-");}
  await page.close();
  console.log("Aperçu produit : OK");
 }finally{await browser?.close();child.kill("SIGTERM");}

@@ -22,6 +22,8 @@ await run("start",async()=>{
  const pages=["/","/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification"];
  for(const path of pages){const response=await fetch(origin+path);assert.equal(response.status,200,"Page "+path);const html=await response.text();assert.ok(html.includes("AI-Declared")||html.includes("AI Declared"),"Marque "+path);assert.match(html,/<meta name="robots" content="noindex, nofollow"/,"Indexation bloquée "+path);}
  const specimen=await fetch(origin+"/api/demo/sample");assert.equal(specimen.status,200);assert.match(specimen.headers.get("content-type")||"",/text\/html/);const specimenHtml=await specimen.text();assert.match(specimenHtml,/DÉCLARATION DE TRANSPARENCE IA/);assert.match(specimenHtml,/EXEMPLE NON VALABLE/);assert.ok(specimenHtml.includes("AD-DEMO-2026-001"));
+ for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf"]){const pdf=await fetch(origin+"/specimens/"+name);assert.equal(pdf.status,200);assert.match(pdf.headers.get("content-type")||"",/application\/pdf/);assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0,5).toString(),"%PDF-");}
+ const img=await fetch(origin+"/specimens/declaration-preview.webp");assert.equal(img.status,200);assert.match(img.headers.get("content-type")||"",/image\/webp/);
  assert.equal((await fetch(origin+"/fr/page-qui-n-existe-pas")).status,404);
  console.log("17 pages, spécimen actuel, non-indexation et page 404 : OK");
 

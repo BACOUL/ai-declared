@@ -29,7 +29,7 @@ export const pages={
       ],
       [
         "Spécimen de déclaration",
-        "/api/demo/sample"
+        "/specimens/dossier-exemple.pdf"
       ],
       [
         "Méthodologie",

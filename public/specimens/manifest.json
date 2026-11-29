@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "b4e003997aeb498bd80c916843a231a815473e60",
+  "workflowRun": 46248263053,
+  "template": "ad-pdf-0.6",
+  "publicFixture": true,
+  "assets": [
+    {
+      "file": "dossier-exemple.pdf",
+      "bytes": 338663,
+      "sha256": "fbcb49ef56e3253844fdce7fcaf20e2f31ab9cf2eb5063df7db5b8484cce6e56"
+    },
+    {
+      "file": "annexe-exemple.pdf",
+      "bytes": 315269,
+      "sha256": "f862a279c30b747bae4992eab9b9cec7aea283b0110d8d1848e1678cfcab6c28"
+    },
+    {
+      "file": "declaration-preview.webp",
+      "bytes": 98906,
+      "sha256": "fa430bd6f9b9f2661e0b27817dfa3ea1ff4eaa1e359c1e3bc05d25d5ce14847c"
+    }
+  ]
+}
