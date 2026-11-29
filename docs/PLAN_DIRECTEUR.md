@@ -144,3 +144,8 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 
 - [x] 705d5378 : build, PDF, registre et recette HTTP réussis ; Vercel READY. Échec navigateur identifié : le locator fondé sur « Ouvrir le menu » cesse de correspondre après ouverture (libellé « Fermer le menu »). Correction avec sélecteur stable aria-controls, contrôles des deux libellés, visibilité et fermeture, capture préalable. Aucun test neutralisé.
 - [ ] Confirmer les quatre tailles et inspecter les captures ; revue de sécurité obligatoire : npm ci a signalé 19 vulnérabilités (1 critique, 8 hautes, 9 modérées, 1 faible), qualifier précisément production/dev et corriger avant commercialisation. Ne pas lancer npm audit fix --force sans analyse.
+
+## Audit du 29/11 — correctifs prioritaires
+- [x] a0e2791 : quatre CI vertes, recette 64 contrôles de pages (16 × 4 tailles), menu et aperçu DOM testés. Inspection visuelle : iframe vide sur captures mobiles malgré les tests, à remplacer par une image statique issue du PDF.
+- [x] Workflow dédié : audit npm production séparé du développement, rapport JSON ; création de deux spécimens publics fictifs à partir du gabarit actuel, sans QR localhost ni registre public, image WebP générée de la première page. Contrôle de pagination, marquage et empreintes des trois assets.
+- [ ] Récupérer et contrôler les fichiers générés, intégrer les téléchargements et le WebP au site, tester le chargement effectif sur chaque largeur. Examiner les avis npm et corriger les versions vulnérables sans mise à jour forcée. Délivrance réelle, juridique, langues, SEO, paiements restent non validés.
