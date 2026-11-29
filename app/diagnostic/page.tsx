@@ -4,6 +4,8 @@ import {applyAnswer,nextQuestion,orientation,questions,QUESTIONNAIRE_VERSION,typ
 
 import {evaluate} from "../_lib/regulatory.mjs";
 import MeasuresForm from "./MeasuresForm";
+import DeclarationOffer from "./DeclarationOffer";
+import {canPrepare} from "../_lib/measures.mjs";
 const labels:Record<string,string>={applicable:"Applicable selon déclarations",non_applicable:"Non applicable selon déclarations",indetermine:"À préciser",revue_specialisee:"Revue spécialisée",transition:"Délai transitoire",hors_perimetre:"Hors périmètre"};
 const reasons:Record<string,string> = {
  scope_review:"Le champ territorial ou professionnel doit être précisé.",
@@ -18,12 +20,13 @@ const reasons:Record<string,string> = {
 export default function Diagnostic(){
  const [history,setHistory]=useState<Answers[]>([{}]);
  const [selected,setSelected]=useState("");
+ const [prepare,setPrepare]=useState(false);
  const answers=history[history.length-1];
  const current=nextQuestion(answers);
  const result=orientation(answers);
  const assessment=current?null:evaluate(answers,new Date().toISOString().slice(0,10));
  const heading=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{setSelected("");heading.current?.focus();},[history]);
+ useEffect(()=>{setSelected("");setPrepare(false);heading.current?.focus();},[history]);
  function advance(){if(!current||!selected)return;setHistory(old=>[...old,applyAnswer(old[old.length-1],current.id,selected)]);}
  function back(){setHistory(old=>old.length>1?old.slice(0,-1):old);}
  return <main id="main-content" className="min-h-screen bg-[#F8FAFC] px-4 py-8 md:py-14">
@@ -43,9 +46,10 @@ export default function Diagnostic(){
     </form>:<div className="mt-8">
      <h1 ref={heading} tabIndex={-1} className="text-2xl font-extrabold text-[#243E5A] outline-none">{result.kind==="review"?"Analyse complémentaire nécessaire":result.kind==="clarify"?"Informations à préciser":"Votre orientation réglementaire"}</h1>
      <p className="mt-3 leading-relaxed text-slate-700">{result.reason?reasons[result.reason]:result.kind==="clarify"?"Certaines réponses restent inconnues. Elles sont signalées sans présumer une absence d’obligation.":"Voici les obligations à examiner selon vos déclarations."}</p>
-     <p className="mt-4 rounded-lg bg-[#EEF3F9] p-4 text-sm text-[#243E5A]">Uniquement une génération fictive locale, aucun achat possible : le référentiel, le moteur juridique et les tests restent à valider.</p>
+     {assessment&&<DeclarationOffer eligible={canPrepare(assessment)} open={prepare} onPrepare={()=>setPrepare(true)}/>}
+     {assessment&&canPrepare(assessment)&&prepare&&<MeasuresForm key={JSON.stringify(answers)} assessment={assessment} answers={answers}/>}
+     <h2 className="mt-8 text-lg font-bold text-[#243E5A]">Détail du diagnostic gratuit</h2>
      {assessment&&<section aria-label="Résultats réglementaires" className="mt-6 space-y-4"><p className="text-xs text-slate-600">Référentiel {assessment.version} · Date de référence {assessment.evaluationDate}</p>{assessment.rows.map(r=><article key={r.id} className="rounded-lg border border-slate-200 p-4"><p className="text-xs font-semibold text-slate-600">Article {r.article} · {labels[r.status]}</p><h2 className="mt-2 font-bold text-[#243E5A]">{r.title}</h2><p className="mt-2 text-sm text-slate-700">{r.reason}</p>{r.action&&<p className="mt-2 text-sm"><strong>Action à examiner :</strong> {r.action}</p>}{r.evidence&&<p className="mt-2 text-sm"><strong>Justificatif utile :</strong> {r.evidence}</p>}{r.status==="transition"&&r.due&&<p className="mt-2 text-sm">Échéance : {r.due}</p>}<a href={r.source} className="mt-2 inline-block text-sm underline text-[#243E5A]">Source européenne</a></article>)}<ul className="list-disc space-y-1 pl-5 text-xs text-slate-600">{assessment.limitations.map(l=><li key={l}>{l}</li>)}</ul></section>}
-     {assessment&&<MeasuresForm key={JSON.stringify(answers)} assessment={assessment} answers={answers}/>}
      <details className="mt-6 rounded-lg border border-slate-200 p-4"><summary className="cursor-pointer font-semibold text-[#243E5A]">Consulter mes réponses</summary><dl className="mt-4 space-y-3 text-sm">{questions.filter(q=>answers[q.id]).map(q=><div key={q.id}><dt className="font-semibold">{q.label}</dt><dd className="mt-1 text-slate-600">{q.options.find(o=>o.value===answers[q.id])?.label}</dd></div>)}</dl></details>
      <div className="mt-6 flex flex-wrap gap-3"><button onClick={back} className="rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold">Modifier la dernière réponse</button><button onClick={()=>setHistory([{}])} className="rounded-lg bg-[#243E5A] px-4 py-3 text-sm font-semibold text-white">Recommencer</button></div>
      <a className="mt-6 inline-block text-sm font-semibold text-[#243E5A] underline" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Consulter le règlement européen</a>

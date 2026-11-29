@@ -63,6 +63,30 @@ try{
   console.log("Recette navigateur "+width+"px : OK");
   await page.close();
  }
+ // Verify the commercial transition in both eligible and excluded cases.
+ const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await journey.goto(origin+"/fr/diagnostic");
+ const {sampleAnswers}=await import("./sample-document.mjs");
+ const {nextQuestion,applyAnswer}=await import("../app/_lib/intake.mjs");
+ let answers={};
+ for(let q=nextQuestion(answers);q;q=nextQuestion(answers)){
+  const value=sampleAnswers[q.id];assert.ok(value,"Fixture missing "+q.id);
+  await journey.locator(`input[name="${q.id}"][value="${value}"]`).check();
+  await journey.getByRole("button",{name:"Continuer",exact:true}).click();answers=applyAnswer(answers,q.id,value);
+ }
+ const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 79 € HT/});await offer.waitFor();await offer.click();
+ await journey.getByRole("button",{name:"Remplir avec une entreprise fictive"}).click();
+ await journey.getByLabel("Je déclare être habilité",{exact:false}).check();
+ await journey.getByLabel("Je confirme que ces renseignements",{exact:false}).check();
+ await journey.getByRole("button",{name:"Contrôler mes renseignements"}).click();
+ await journey.getByRole("button",{name:"Voir ma déclaration personnalisée"}).click();
+ const preview=journey.frameLocator('iframe[title="Aperçu de la déclaration"]');await preview.getByText("EXEMPLE NON VALABLE",{exact:true}).first().waitFor();
+ assert.ok(await preview.getByText("Société Exemple (fictive)",{exact:false}).first().isVisible());
+ await journey.getByRole("button",{name:"Annexe",exact:true}).click();await journey.frameLocator('iframe[title="Aperçu de l’annexe"]').getByText("EXEMPLE NON VALABLE",{exact:false}).first().waitFor();
+ await journey.screenshot({path:dir+"/diagnostic-offer-mobile.png",fullPage:true,animations:"disabled"});
+ await journey.goto(origin+"/fr/diagnostic");await journey.locator('input[name="scope"][value="no"]').check();await journey.getByRole("button",{name:"Continuer",exact:true}).click();
+ await journey.getByRole("region",{name:"Orientation avant commande"}).waitFor();assert.equal(await journey.getByRole("button",{name:/Préparer ma déclaration/}).count(),0);
+ await journey.close();
  // Verify actual downloadable PDFs on the product page.
  const page=await browser.newPage();
  await page.goto(origin+"/fr/product");

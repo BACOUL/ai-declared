@@ -184,3 +184,8 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Référence Certif-Scope main : src/app/api/attestation/issue/route.ts et src/app/verify/page.tsx. QR vers /verify?id=identifiant ; aucun registre public nécessaire à cette page. La signature Ed25519 de Certif-Scope est distincte du QR et n'est pas reprise ni revendiquée.
 - [x] AI-Declared : page publique explicative, identifiant distinct du jeton de registre, QR des PDF de test vers /verify, aucune donnée privée dans l'URL. Registre historique maintenu pour la recette interne /verification, indépendant du scan public. Navigation et tests adaptés.
 - [ ] Confirmer CI, définir l'origine commerciale stable et régénérer les spécimens publics ; vérifier physiquement le QR sur téléphone. Décider du mécanisme d'authenticité réel avant ouverture ; un lien seul ne prouve pas l'authenticité. Paiement en dernier.
+
+
+## Parcours commercial — 29/11/2026
+- [x] Tarif de lancement accepté : 79 € HT par système IA. Diagnostic gratuit, proposition conditionnelle et bouton explicite après résultat, formulaire de préparation et remplissage fictif. Aperçu personnalisé du dossier principal et de l'annexe dans le navigateur, impression PDF native sans paiement, QR/signature inactifs dans cet aperçu. Cas hors périmètre bloqués ; prix partagé avec la page Offre.
+- [ ] Confirmer compilation et parcours navigateur mobile, connecter la délivrance PDF automatique et définir le mécanisme d'authenticité définitif. Stripe toujours en dernier.

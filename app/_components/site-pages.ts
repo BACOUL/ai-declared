@@ -1,4 +1,5 @@
 // Pages françaises de travail. Ne pas publier avant validation des mentions et de la recette.
+import {DECLARATION_PRICE_LABEL} from "../_lib/offer";
 export const pages={
   "product": {
     "label": "La déclaration",
@@ -155,7 +156,7 @@ export const pages={
       ],
       [
         "Déclaration de transparence IA",
-        "Déclaration PDF principale, annexe opérationnelle et vérification documentaire prévues. Le prix, les règles de facturation et la TVA seront définis à la dernière étape."
+        `Tarif de lancement prévu : ${DECLARATION_PRICE_LABEL} par système IA. Déclaration PDF principale, annexe opérationnelle et QR documentaire. Aucun achat possible pour le moment ; facturation et TVA à valider.`
       ],
       [
         "Disponibilité",
