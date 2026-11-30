@@ -71,7 +71,9 @@ try{
  let answers={};
  for(let q=nextQuestion(answers);q;q=nextQuestion(answers)){
   const value=sampleAnswers[q.id];assert.ok(value,"Fixture missing "+q.id);
+  console.log("Diagnostic — question "+q.id);
   await journey.locator(`input[name="${q.id}"][value="${value}"]`).check();
+  await journey.waitForFunction(()=>!document.querySelector('form button[type="submit"]')?.disabled);
   await journey.getByRole("button",{name:"Continuer",exact:true}).click();answers=applyAnswer(answers,q.id,value);
  }
  const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 89 € HT/});await offer.waitFor();await offer.click();

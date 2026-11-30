@@ -55,3 +55,7 @@ Pas de délivrance pour les cas biométriques, haut risque, interdits ou non ré
 
 ## Version 0.7 — présentation commerciale et responsabilité
 Le prix cible est 89 € HT par système IA. Le principal reste sur deux pages et le dossier opérationnel en annexe. La synthèse indique les articles concernés et les mesures à documenter, jamais un taux de conformité. Identifiant professionnel facultatif, non vérifié. Engagement déclaratif de l'organisation, responsabilité et réexamen explicites. Le QR ouvre le guide /verify?id=… ; aucune signature active n'est revendiquée. Le nom du déclarant reste privé. L'annexe indique les échéances réglementaires pertinentes, pilotes suggérés et justificatifs. Les spécimens restent non valables jusqu'à validation. Contrôler notamment le débordement des champs longs et des cas cumulatifs.
+
+
+## Version 0.8 — compacité et confidentialité
+Cible : deux pages principales et quatre pages d'annexe pour le scénario de référence. L'annexe reste variable selon le nombre de mesures, sans supprimer les preuves ou recommandations. Les références justificatives et l'identité du déclarant restent dans l'annexe. En-tête compact, synthèse personnalisée, intitulés des obligations, rôle d'AI-Declared et version en pied. QR de démonstration vers le guide, sans preuve d'authenticité ; domaine stable et contrôle de lecture à valider.

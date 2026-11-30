@@ -195,3 +195,9 @@ Ordre prioritaire : (1) revue juridique complète du périmètre et des exceptio
 - [x] Tarif unitaire décidé : 89 € HT par système IA, même principe que Certif-Scope. Source de prix centralisée, aucun encaissement.
 - [x] PDF v0.7 : synthèse personnalisée plutôt que ratio de conformité, identification professionnelle facultative, engagement formel de l'organisation, réexamen, QR documentaire, distinction entre référence et authenticité. Annexe : état, échéance pertinente, pilote à désigner, justificatifs et libellés complets des réponses. Aucun identifiant ou mandat prétendument vérifié.
 - [ ] Confirmer compilation, pagination sur cas simples et complexes, recette navigateur (échec précédent à diagnostiquer), régénérer et intégrer les PDF publics puis valider visuellement. Signature propre AI-Declared non active ; revue juridique et délivrance commerciale toujours bloquées.
+
+
+## Finalisation 0.8 — 30/11/2026
+- [x] v0.7 : six workflows réussis, 84 tests PDF/local, 2+5 pages ; aperçu première page inspecté. Recette navigateur en échec au bouton Continuer (interaction avant hydratation ou réinitialisation de sélection à confirmer).
+- [x] v0.8 : synthèse centrée sur la situation, libellés complets, en-tête plus compact, version en pied, rôle du service explicite, références justificatives réservées à l'annexe. Fusion des justificatifs et de l'identification privée pour les cas de quatre mesures ou moins, sans suppression de contenu ; autres cas gardent une page distincte. Sélection questionnaire remise à zéro lors de la navigation, contrôles désactivés avant hydratation, test instrumenté.
+- [ ] Confirmer pagination et recette navigateur, contrôler toutes les pages et champs longs, publier les vrais spécimens v0.8. QR final sur domaine stable et validation juridique/technique avant commercialisation ; prix 89 € HT, paiement en dernier.
