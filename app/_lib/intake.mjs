@@ -1,5 +1,5 @@
 // Prototype, aucun paiement.
-export const QUESTIONNAIRE_VERSION='ad-intake-0.3';
+export const QUESTIONNAIRE_VERSION='ad-intake-0.4';
 export const questions=[
   {
     "id": "scope",
@@ -250,7 +250,7 @@ export const questions=[
     "id": "marketDate",
     "section": "Transparence",
     "label": "Quand ce système a-t-il été mis sur le marché ?",
-    "help": "Le délai transitoire vise les systèmes mis sur le marché avant le 2 août 2026. Si le système a seulement été mis en service pour un usage propre, ou si la situation est incertaine, choisissez la troisième réponse.",
+    "help": "Le délai transitoire vise les systèmes mis sur le marché avant le 2 août 2026. Si le système a seulement été mis en service pour un usage propre, ou si la situation est incertaine, choisissez la troisième réponse. Le délai ciblé prend fin le 2 décembre 2026 ; aucune prolongation n’est présumée.",
     "options": [
       {
         "value": "before",
@@ -463,7 +463,7 @@ export const questions=[
     "id": "special",
     "section": "Transparence",
     "label": "Votre usage relève-t-il d’une exception, d’un régime sectoriel ou d’un contexte juridique particulier ?",
-    "help": "Incluez les exceptions pénales, la recherche avant mise sur le marché, la défense ou sécurité nationale, les licences ouvertes, les systèmes sectoriels et les exceptions techniques particulières. Une licence ouverte ne dispense pas de l’article 50 lorsqu’il s’applique. Si vous n’êtes pas certain, indiquez-le.",
+    "help": "Incluez les exceptions pénales, la recherche avant mise sur le marché, la défense ou sécurité nationale, les licences ouvertes, les systèmes sectoriels, les obligations propres aux fournisseurs de modèles d’IA à usage général (distinctes des systèmes), et les exceptions techniques particulières. Une licence ouverte ne dispense pas de l’article 50 lorsqu’il s’applique. Si vous n’êtes pas certain, indiquez-le.",
     "options": [
       {
         "value": "yes",

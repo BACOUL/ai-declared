@@ -30,3 +30,7 @@ Intake v0.3 : libellés de préfiltre, interaction, exceptions ; mêmes IDs et p
 4. Contrôle de pagination de la nouvelle annexe ; conserver deux pages du document principal sans troncature.
 5. Collecte déclarant habilité et organisation, validation serveur, signature et accès privé.
 6. Aucun lancement ni encaissement avant validation et autorisation.
+
+
+## Mise à jour du 01/12/2026
+Voir le lot 02A du [référentiel réglementaire](REFERENTIEL_AI_ACT_2026.md). Revue ciblée des articles 4/50 et de la transition, améliorations du moteur et tests de frontière. Revue intégrale et juridique indépendante non acquises.
