@@ -4,5 +4,5 @@ export const TRANSPARENCY_START:string;
 export const MARKING_TRANSITION_END:string;
 export const LEGAL_SOURCE_IDS:Readonly<{A4:string;T50:string;TRANSITION:string;AMENDMENT:string;GUIDANCE:string}>;
 export type Status="applicable"|"non_applicable"|"indetermine"|"revue_specialisee"|"transition"|"hors_perimetre";
-export interface RegulatoryRow {id:string;article:string;title:string;status:Status;reason:string;action:string;evidence:string;source:string;due:string|null;additionalSources:string[];implementation:string}
+export interface RegulatoryRow {id:string;article:string;title:string;status:Status;reason:string;action:string;evidence:string;source:string;due:string|null;additionalSources:string[];sourceIds:string[];implementation:string}
 export function evaluate(input:Answers,date:string):{version:string;evaluationDate:string;orientation:{kind:string;reason:string|null;canPurchase:false};canPurchase:false;rows:RegulatoryRow[];limitations:string[]};

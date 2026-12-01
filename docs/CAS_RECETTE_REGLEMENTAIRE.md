@@ -26,3 +26,8 @@ Statut : spécifications de tests, non exécutées. Les résultats décrivent le
 | C22 | Outil interne utilisé pour rédaction d'article public sans contrôle | Réévaluer T50-4B selon publication et intérêt public |
 | C23 | Nouveau système lié à contenu intime non consenti | Alerte et revue article 5, distinction date d'entrée en application ; pas de vente |
 | C24 | Marquage technique déclaré sans tests | T50-2 applicable, mise en œuvre non vérifiée |
+
+| C25 | Fournisseur génératif sans interaction directe, marquage seul, avant/après 02/12/2026 | Examiner 50(5) avec 50(2) ; transition seulement si 50(2) concerné ; pas de label visible général déduit |
+| C26 | Exception de caractère évident ou éditoriale déclarée | Raison et éléments à documenter ; aucune preuve réputée contrôlée |
+| C27 | Même système, mêmes réponses et date, FR/EN/DE | IDs, références, échéances et statuts indépendants de la langue ; libellés localisés |
+| C28 | Réponse inconnue ou sortie nécessitant exception spécialisée | Préparation bloquée, orientation gratuite |

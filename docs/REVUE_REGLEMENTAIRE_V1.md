@@ -34,3 +34,6 @@ Intake v0.3 : libellés de préfiltre, interaction, exceptions ; mêmes IDs et p
 
 ## Mise à jour du 01/12/2026
 Voir le lot 02A du [référentiel réglementaire](REFERENTIEL_AI_ACT_2026.md). Revue ciblée des articles 4/50 et de la transition, améliorations du moteur et tests de frontière. Revue intégrale et juridique indépendante non acquises.
+
+## 02B — complément au 01/12/2026
+Le paragraphe 50(5) couvre les informations des paragraphes 1 à 4, et la Commission rattache le code de bonnes pratiques aux paragraphes 2, 4 et 5. Traitement prudent du cas de marquage seul (sans prétendre qu'un label visible serait toujours requis) et de la transition correspondante ; revue des modalités détaillées toujours nécessaire. Les exceptions sont documentées dans les raisons. Métadonnées légales FR/EN/DE centralisées, traduction de travail non validée. Sources et blocages dans REFERENTIEL_AI_ACT_2026.md. Aucun changement de périmètre commercial ou statut juridique validé.
