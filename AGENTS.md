@@ -10,3 +10,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Un lot cohérent par commit : code, tests, documentation et mise à jour du plan. En cas d'échec, documenter/corriger avant de déclarer validé. Pas de force-push ni de régression tolérée silencieusement.
 - Conserver les acquis, tarifs décidés et contraintes de sécurité ; signaler les arbitrages. Données fictives en prévisualisation, secrets hors dépôt, validation juridique indépendante avant vente.
 - Stripe en dernier. Aucun service payant, changement de production ou migration réelle sans approbation explicite.
+
+- Multilingue dès la conception : FR/EN/DE, moteur et catalogue uniques, dictionnaires et tests à chaque lot, pas de traduction juridique non relue ni de régression des routes existantes. Voir section 11 du plan directeur.
