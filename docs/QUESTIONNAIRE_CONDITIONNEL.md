@@ -13,3 +13,6 @@ Record questionId → valeur autorisée, version ad-intake-0.1. Contrôles de va
 
 ## V0.2 — 28/11/2026
 20 questions possibles ; chemin simple toujours 10. Ajout du type de sortie synthétique et de l'antériorité des contenus publiés. Le délai transitoire vise la mise sur le marché, pas toute mise en service. Les 20 tests historiques sont à réexécuter en CI après adaptation aux nouvelles branches.
+
+## Internationalisation — lot 02C du 01/12/2026
+Les 20 questions existantes (labels, aides, sections, options) sont disponibles comme données de traduction de travail FR/EN/DE dans app/_lib/intake-locales.mjs. Les valeurs et conditions d'affichage restent exclusivement dans intake.mjs. Les fonctions localizedNextQuestion, localizedVisibleQuestions et localizedQuestions n'altèrent jamais les réponses. Tests de couverture et équivalence réglementaire sur trois locales ; validation linguistique/juridique indépendante et raccordement UI/PDF à venir. Pas de nouvelle logique d'éligibilité ni changement de questionnaire FR.
