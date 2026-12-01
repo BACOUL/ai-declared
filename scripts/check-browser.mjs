@@ -74,8 +74,37 @@ try{
   console.log("Diagnostic — question "+q.id);
   await journey.locator(`input[name="${q.id}"][value="${value}"]`).check();
   await journey.waitForFunction(()=>!document.querySelector('form button[type="submit"]')?.disabled);
-  await journey.getByRole("button",{name:"Continuer",exact:true}).click();answers=applyAnswer(answers,q.id,value);
+  if(q.id==="scope"){
+   const language=journey.locator("#diagnostic-language");
+   await language.selectOption("de");
+   await journey.getByRole("button",{name:"Weiter",exact:true}).waitFor();
+   assert.equal(await journey.locator("main").getAttribute("lang"),"de");
+   assert.ok(await journey.locator(`input[name="${q.id}"][value="${value}"]`).isChecked());
+   await journey.getByRole("button",{name:"Weiter",exact:true}).click();
+   answers=applyAnswer(answers,q.id,value);
+   await language.selectOption("en");
+   assert.equal(await journey.locator("main").getAttribute("lang"),"en");
+   assert.match(await journey.locator("h1").innerText(),/artificial intelligence system/i);
+   await language.selectOption("fr");
+ }else{
+   await journey.getByRole("button",{name:"Continuer",exact:true}).click();answers=applyAnswer(answers,q.id,value);
  }
+ }
+ for(const [lang,heading,summary,price] of [["en","Your regulatory guidance","Review my answers",/89/],["de","Ihre rechtliche Orientierung","Meine Antworten ansehen",/89/]]){
+   await journey.locator("#diagnostic-language").selectOption(lang);
+   await journey.getByRole("heading",{name:heading,exact:true}).waitFor();
+   assert.equal(await journey.locator("main").getAttribute("lang"),lang);
+   assert.ok(await journey.getByRole("button",{name:lang==="en"?/Prepare my declaration in French/:/Meine Erklärung auf Französisch vorbereiten/}).isVisible());
+   assert.match(await journey.locator('[aria-labelledby="offer-title"]').innerText(),price);
+   assert.ok(await journey.locator('[aria-labelledby="offer-title"] [role="note"]').isVisible());
+   await journey.getByText(summary,{exact:true}).click();
+   assert.ok(await journey.locator("main details dl dt").count()>0);
+   await journey.getByText(summary,{exact:true}).click();
+   const dimensions=await journey.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,"Overflow in "+lang);
+   await journey.screenshot({path:dir+"/diagnostic-"+lang+"-mobile.png",fullPage:true,animations:"disabled"});
+ }
+ await journey.locator("#diagnostic-language").selectOption("fr");
  const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 89 € HT/});await offer.waitFor();await offer.click();
  await journey.getByRole("button",{name:"Remplir avec une entreprise fictive"}).click();
  await journey.getByLabel("Je déclare être habilité",{exact:false}).check();
@@ -88,6 +117,7 @@ try{
  await journey.screenshot({path:dir+"/diagnostic-offer-mobile.png",fullPage:true,animations:"disabled"});
  await journey.goto(origin+"/fr/diagnostic");await journey.locator('input[name="scope"][value="no"]').check();await journey.getByRole("button",{name:"Continuer",exact:true}).click();
  await journey.getByRole("region",{name:"Orientation avant commande"}).waitFor();assert.equal(await journey.getByRole("button",{name:/Préparer ma déclaration/}).count(),0);
+ await journey.locator("#diagnostic-language").selectOption("de");await journey.getByRole("region",{name:"Orientierung vor der Bestellung"}).waitFor();assert.equal(await journey.locator('[aria-labelledby="offer-title"]').count(),0);
  await journey.close();
  // Verify actual downloadable PDFs on the product page.
  const page=await browser.newPage();
