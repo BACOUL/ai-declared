@@ -92,11 +92,11 @@ const copy = {
     "refs": "EU references and suggested actions",
     "qr": "Document reference and QR planned for issuance",
     "voluntary": "Voluntary self-declaration. Neither official certification nor proof of compliance. The assessment remains free.",
-    "prepare": "Prepare my declaration in French",
-    "opened": "French preparation form open",
+    "prepare": "Prepare my declaration",
+    "opened": "Preparation form open",
     "specimen": "View the French sample PDF",
     "demo": "Free preview: fictitious data only, no payment or real order.",
-    "frOnly": "The preparation form and PDF preview are currently available in French only. Your diagnostic and answers remain available in your chosen language. No real purchase is available."
+    "frOnly": "The PDF preview is currently available in French only. Your diagnostic and answers remain available in your chosen language. No real purchase is available."
   },
   "de": {
     "home": "Startseite",
@@ -140,11 +140,11 @@ const copy = {
     "refs": "EU-Quellen und Handlungshinweise",
     "qr": "Dokumentenreferenz und QR-Code für die Ausstellung vorgesehen",
     "voluntary": "Freiwillige Selbsterklärung. Weder amtliche Zertifizierung noch Konformitätsnachweis. Der Check bleibt kostenlos.",
-    "prepare": "Meine Erklärung auf Französisch vorbereiten",
-    "opened": "Französisches Formular geöffnet",
+    "prepare": "Meine Erklärung vorbereiten",
+    "opened": "Vorbereitungsformular geöffnet",
     "specimen": "Französisches PDF-Muster ansehen",
     "demo": "Kostenlose Vorschau: nur fiktive Daten, keine Zahlung oder echte Bestellung.",
-    "frOnly": "Das Vorbereitungsformular und die PDF-Vorschau sind derzeit nur auf Französisch verfügbar. Ihr Check und Ihre Antworten bleiben in der gewählten Sprache verfügbar. Ein tatsächlicher Kauf ist nicht möglich."
+    "frOnly": "Die PDF-Vorschau ist derzeit nur auf Französisch verfügbar. Ihr Check und Ihre Antworten bleiben in der gewählten Sprache verfügbar. Ein tatsächlicher Kauf ist nicht möglich."
   }
 } as const;
 export function diagnosticCopy(locale:Locale){return copy[locale];}

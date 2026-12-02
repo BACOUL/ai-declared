@@ -94,7 +94,7 @@ try{
    await journey.locator("#diagnostic-language").selectOption(lang);
    await journey.getByRole("heading",{name:heading,exact:true}).waitFor();
    assert.equal(await journey.locator("main").getAttribute("lang"),lang);
-   assert.ok(await journey.getByRole("button",{name:lang==="en"?/Prepare my declaration in French/:/Meine Erklärung auf Französisch vorbereiten/}).isVisible());
+   assert.ok(await journey.getByRole("button",{name:lang==="en"?/Prepare my declaration/:/Meine Erklärung vorbereiten/}).isVisible());
    assert.match(await journey.locator('[aria-labelledby="offer-title"]').innerText(),price);
    assert.ok(await journey.locator('[aria-labelledby="offer-title"] [role="note"]').isVisible());
    await journey.getByText(summary,{exact:true}).click();
@@ -106,6 +106,15 @@ try{
  }
  await journey.locator("#diagnostic-language").selectOption("fr");
  const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 89 € HT/});await offer.waitFor();await offer.click();
+ await journey.locator("#diagnostic-language").selectOption("en");
+ await journey.getByRole("button",{name:"Fill with a fictitious company"}).click();
+ const company=journey.getByLabel("Company name",{exact:true});
+ const initial=await company.inputValue();assert.ok(initial);
+ await journey.locator("#diagnostic-language").selectOption("de");
+ assert.equal(await journey.getByLabel("Name des Unternehmens",{exact:true}).inputValue(),initial);
+ await journey.getByRole("heading",{name:"Ihre Erklärung vorbereiten",exact:true}).waitFor();
+ await journey.locator("#diagnostic-language").selectOption("fr");
+ assert.equal(await journey.getByLabel("Raison sociale",{exact:true}).inputValue(),initial);
  await journey.getByRole("button",{name:"Remplir avec une entreprise fictive"}).click();
  await journey.getByLabel("Je déclare être habilité",{exact:false}).check();
  await journey.getByLabel("Je confirme que ces renseignements",{exact:false}).check();
