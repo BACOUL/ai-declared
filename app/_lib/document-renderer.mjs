@@ -1,12 +1,11 @@
 import {validateIdentity,checkCoherence,IDENTITY_VERSION} from "./identity.mjs";
-import {evidenceGuidance,codeRelevant,CODE_URL} from "./evidence-guidance.mjs";
-import {MEASURE_STATES,validateMeasures} from "./measures.mjs";
+import {codeRelevant,CODE_URL} from "./evidence-guidance.mjs";
+import {validateMeasures} from "./measures.mjs";
 import {evaluate} from "./regulatory.mjs";
-import {questions,QUESTIONNAIRE_VERSION} from "./intake.mjs";
+import {QUESTIONNAIRE_VERSION} from "./intake.mjs";
+import {projectDocumentView} from "./document-view-model.mjs";
 
 export const PDF_TEMPLATE_VERSION = "ad-pdf-0.8";
-const STATUS = {applicable:"Applicable selon déclarations",non_applicable:"Non applicable selon déclarations",indetermine:"À préciser",revue_specialisee:"Revue spécialisée",transition:"Délai transitoire",hors_perimetre:"Hors périmètre"};
-const IMPLEMENTATION = {non_verifiee:"Non vérifiée",documentee_declaree:"Documentée selon déclaration",partielle_declaree:"Partiellement documentée",non_documentee_declaree:"Non documentée selon déclaration",non_renseignee:"Non renseignée"};
 const escape = value => String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 const field=(value,max=120)=>{if(typeof value!=="string"||!value.trim()||value.length>max||/[\u0000-\u001f\u007f]/.test(value))throw new Error("Champ documentaire invalide");return value.trim();};
 const safeUrl=url=>{const p=new URL(url);if(p.protocol!=="https:"||!["eur-lex.europa.eu","ai-act-service-desk.ec.europa.eu","digital-strategy.ec.europa.eu"].includes(p.hostname))throw new Error("Source non autorisée");return escape(p.href);};
@@ -22,12 +21,12 @@ export function buildDraft({answers,organization,system,country,purpose,document
  const identity=validateIdentity({organization,system,country,purpose,declarant,capacity,roleBasis,authorized,confirmed,companyId});
  const assessment=evaluate(answers,issuedDate);
  if(assessment.orientation.kind!=="collected"||assessment.rows.some(r=>["indetermine","revue_specialisee","hors_perimetre"].includes(r.status)))throw new Error("Dossier de démonstration impossible : compléter ou examiner le cas");
- const rows=assessment.rows;
  // Evidence is self-reported, never independently verified. Strictly separate it from applicability.
- const states=MEASURE_STATES;
  const measures=validateMeasures(assessment,declaredMeasures);
  const warnings=checkCoherence(assessment,measures);if(warnings.length)throw Error(warnings.join(" "));
- const measureLabel=r=>measures[r.id]?states[measures[r.id].status]:(IMPLEMENTATION[r.implementation]||"Non renseignée");
+ const view=projectDocumentView({assessment,answers,measures});
+ const {rows}=view;
+ const measureLabel=r=>r.measureLabel;
  const evidenceLabel=r=>measures[r.id]?.evidenceRef?"Réf. : "+measures[r.id].evidenceRef:"Justificatif non renseigné";
  const relevant=rows.filter(r=>["applicable","transition"].includes(r.status));
  const actionNeeded=relevant.filter(r=>measures[r.id]?.status!=="implemented");
@@ -35,19 +34,14 @@ export function buildDraft({answers,organization,system,country,purpose,document
  const measureSummary=relevant.map(r=>'<div class="measure-line"><strong>Art. '+escape(r.article)+' · '+escape(r.title)+' — '+escape(measureLabel(r))+'</strong><br>'+escape(measures[r.id]?.description||"Mesure à renseigner")+'</div>').join("");
 
  const actions=rows.filter(r=>r.action);
- const labels=Object.fromEntries(questions.map(q=>[q.id,q]));
- const role=({provider:"Fournisseur",deployer:"Déployeur",both:"Fournisseur et déployeur"})[answers.role]||"À préciser";
+ const role=view.roleLabel;
  const logo='<img class="logo" src="'+logoDataUrl+'" alt="AI Declared">';
  const card=(title,body,cls="")=>'<section class="card '+cls+'"><h3>'+escape(title)+'</h3>'+body+'</section>';
  const text=t=>'<p>'+escape(t)+'</p>';
  const cells=Object.entries({"Organisation (fictive)":identity.organization,"Pays":identity.country,...(identity.companyId?{"Identifiant professionnel (déclaré)":identity.companyId}:{}),"Système / version":identity.system,"Rôle déclaré":role,"Finalité":identity.purpose,"Fonction du déclarant":identity.capacity}).map(([k,v])=>'<div><span class="label">'+escape(k)+'</span><strong>'+escape(v)+'</strong></div>').join("");
- const summaries=[["Obligations applicables",rows.filter(r=>r.status==="applicable").length],["Délai transitoire",rows.filter(r=>r.status==="transition").length],["Non applicables déclarées",rows.filter(r=>r.status==="non_applicable").length]];
- const metrics=summaries.map(([k,v])=>'<div><b>'+v+'</b><span>'+escape(k)+'</span></div>').join("");
- const rowHtml=rows.map(r=>'<tr><td><b>'+escape(r.article)+'</b><br>'+escape(r.title)+'</td><td><b>'+escape(STATUS[r.status])+'</b><br>'+escape(r.reason)+(r.status==="transition"&&r.due?'<br>Échéance : '+escape(r.due):'')+'</td><td>'+escape(measureLabel(r))+'</td></tr>').join("");
- const sourceUrls=[...new Set(["https://eur-lex.europa.eu/eli/reg/2024/1689/oj","https://eur-lex.europa.eu/eli/reg/2026/1744/oj?locale=fr",...rows.flatMap(r=>[r.source,...r.additionalSources]),...(codeRelevant(rows)?[CODE_URL]:[])])];
- const sourceHtml=sourceUrls.map((url,i)=>'<li><a href="'+safeUrl(url)+'">Source '+(i+1)+' : '+escape(new URL(url).hostname)+escape(new URL(url).pathname)+'</a></li>').join("");
- const answerHtml=questions.filter(q=>Object.prototype.hasOwnProperty.call(answers,q.id)).map(q=>'<div><span class="label">'+escape(q.label)+'</span>'+escape(q.options.find(o=>o.value===answers[q.id])?.label||"Non renseignée")+'</div>').join("");
- const actionHtml=r=>card("Article "+r.article+" · "+r.title,'<p><strong>Situation :</strong> '+escape(STATUS[r.status])+' · '+escape(measureLabel(r))+'</p>'+(r.status==="transition"&&r.due?'<p><strong>Échéance réglementaire :</strong> '+escape(r.due)+'</p>':"")+text(r.action)+(measures[r.id]?'<p><strong>Mesure déclarée :</strong> '+escape(measureLabel(r))+' — '+escape(measures[r.id].description||'Non renseignée')+'</p><p class="small">'+escape(evidenceLabel(r))+'</p>':'')+'<p class="small"><strong>Justificatif utile :</strong> '+escape(r.evidence)+'</p><p class="small"><strong>Pilote à désigner :</strong> '+escape(r.id==="A4"?"RH / formation ou responsable IA":r.id==="T50-2"?"Responsable technique du système":"Responsable du système ou de la publication")+'</p>'+ (r.id==="T50-1"&&r.status==="applicable"?'<div class="notice"><span class="label">Mention à adapter</span>Vous échangez avec un assistant utilisant l’intelligence artificielle.</div>':"")+(r.id==="T50-4A"&&r.status==="applicable"?'<div class="notice"><span class="label">Mention à adapter au média</span>Ce contenu a été généré ou manipulé artificiellement.</div>':"")+(r.id==="T50-4B"&&r.status==="applicable"?'<div class="notice"><span class="label">Mention à adapter</span>Ce texte a été généré ou manipulé à l’aide de l’intelligence artificielle.</div>':""));
+ const sourceHtml=view.sourceUrls.map((url,i)=>'<li><a href="'+safeUrl(url)+'">Source '+(i+1)+' : '+escape(new URL(url).hostname)+escape(new URL(url).pathname)+'</a></li>').join("");
+ const answerHtml=view.responseLabels.map(q=>'<div><span class="label">'+escape(q.label)+'</span>'+escape(q.value)+'</div>').join("");
+ const actionHtml=r=>card("Article "+r.article+" · "+r.title,'<p><strong>Situation :</strong> '+escape(r.statusLabel)+' · '+escape(measureLabel(r))+'</p>'+(r.status==="transition"&&r.due?'<p><strong>Échéance réglementaire :</strong> '+escape(r.due)+'</p>':"")+text(r.action)+(measures[r.id]?'<p><strong>Mesure déclarée :</strong> '+escape(measureLabel(r))+' — '+escape(measures[r.id].description||'Non renseignée')+'</p><p class="small">'+escape(evidenceLabel(r))+'</p>':'')+'<p class="small"><strong>Justificatif utile :</strong> '+escape(r.evidence)+'</p><p class="small"><strong>Pilote à désigner :</strong> '+escape(r.id==="A4"?"RH / formation ou responsable IA":r.id==="T50-2"?"Responsable technique du système":"Responsable du système ou de la publication")+'</p>'+ (r.id==="T50-1"&&r.status==="applicable"?'<div class="notice"><span class="label">Mention à adapter</span>Vous échangez avec un assistant utilisant l’intelligence artificielle.</div>':"")+(r.id==="T50-4A"&&r.status==="applicable"?'<div class="notice"><span class="label">Mention à adapter au média</span>Ce contenu a été généré ou manipulé artificiellement.</div>':"")+(r.id==="T50-4B"&&r.status==="applicable"?'<div class="notice"><span class="label">Mention à adapter</span>Ce texte a été généré ou manipulé à l’aide de l’intelligence artificielle.</div>':""));
 
  // Format principal : deux pages, calqué sur la structure du PDF public Certif-Scope.
  const grid=(pairs,cls="summary-grid")=>'<div class="'+cls+'">'+pairs.map(([k,v])=>'<div><span class="label">'+escape(k)+'</span><strong>'+escape(v)+'</strong></div>').join("")+'</div>';
@@ -66,7 +60,7 @@ export function buildDraft({answers,organization,system,country,purpose,document
  '<div class="three-col">'+card("Confidentialité",text("Annexe privée distincte : réponses, identité du déclarant et éléments justificatifs."),"soft")+card("Vérification documentaire",text(verificationDemo?"QR de référence documentaire ; aucune authentification par ce seul lien.":"Spécimen sans QR actif ni signature."),"soft")+card("Rôle d’AI-Declared",text("Mise en forme et orientation documentaire ; aucune validation indépendante des déclarations."),"soft")+'</div>'+
  grid([["Statut documentaire","Déclaratif · Non audité"],["Analyse","Articles 4 et 50"],["Usage","Clients · Achats · Partenaires"]],"summary-grid status-strip")+
  '<footer><span>AI Declared · Déclaration de transparence IA · '+PDF_TEMPLATE_VERSION+' · Exemple non valable</span><span>Page 1 / 2</span></footer></section>';
- const smallRows=rows.map(r=>'<tr><td><strong>'+escape(r.article)+'</strong><br>'+escape(r.title)+'</td><td><strong>'+escape(STATUS[r.status])+'</strong><br>'+escape(r.reason)+(r.status==="transition"&&r.due?'<br>Échéance : '+escape(r.due):'')+'</td><td>'+escape(measureLabel(r))+'</td></tr>').join("");
+ const smallRows=rows.map(r=>'<tr><td><strong>'+escape(r.article)+'</strong><br>'+escape(r.title)+'</td><td><strong>'+escape(r.statusLabel)+'</strong><br>'+escape(r.reason)+(r.status==="transition"&&r.due?'<br>Échéance : '+escape(r.due):'')+'</td><td>'+escape(measureLabel(r))+'</td></tr>').join("");
  const page2='<section class="sheet second"><div class="watermark">EXEMPLE NON VALABLE</div><div class="page-two-top"><div><h2>MÉTHODOLOGIE, VÉRIFICATION ET LIMITES</h2><p class="small">Méthode d’analyse, références et éléments de traçabilité documentaire.</p></div><div class="ref"><strong>RÉFÉRENCE</strong><br>'+escape(documentId)+'<br><strong>ÉTABLI AVEC</strong><br>AI-Declared</div></div>'+
  card("6. Principe méthodologique",text("Analyse déterministe des déclarations : rôle, nature du système, contexte, exceptions et dates. Applicabilité et mise en œuvre sont traitées séparément.")+'<div class="method-grid"><div class="formula">Réponses déclarées → règles versionnées → obligations à examiner</div>'+grid([["Référentiel",assessment.version],["Questionnaire",QUESTIONNAIRE_VERSION]],"version-grid")+'</div>')+
  card("7. Obligations examinées et références",'<table><thead><tr><th>Article / obligation</th><th>Applicabilité selon déclarations</th><th>Mise en œuvre</th></tr></thead><tbody>'+smallRows+'</tbody></table><p class="small">Sources européennes :</p><ul class="sources">'+sourceHtml+'</ul>',"soft")+
@@ -82,7 +76,7 @@ export function buildDraft({answers,organization,system,country,purpose,document
  for(let i=0;i<actions.length;i+=3)annexPages.push({title:"Mesures opérationnelles",body:actions.slice(i,i+3).map(actionHtml).join("")});
  annexPages.push({title:"Réponses déterminantes et sources",body:card("Réponses déclarées",'<div class="answers">'+answerHtml+'</div>')+card("Sources",'<ul class="sources">'+sourceHtml+'</ul>')+card("Limites",text("Exemple fictif, non délivré. Pas de vérification de conformité ni de signature."),"soft")});
  const identityBody=card("Identification déclarative — annexe privée",grid([["Organisation",identity.organization],...(identity.companyId?[["Identifiant professionnel",identity.companyId]]:[]),["Déclarant (fictif)",identity.declarant],["Fonction",identity.capacity],["Justification du rôle",identity.roleBasis],["Date de référence",issuedDate],["Version",IDENTITY_VERSION]],"tech-grid"))+card("Confirmation déclarative",text("Habilitation et exactitude des renseignements confirmées dans cet exemple. Aucune signature du déclarant ni vérification indépendante de son mandat. Ne pas publier cette annexe."),"soft");
- const evidenceBody=relevant.map(r=>card("Article "+r.article,'<ul class="sources" style="columns:1">'+evidenceGuidance(r.id).map(x=>"<li>"+escape(x)+"</li>").join("")+"</ul>")).join("")+(codeRelevant(rows)?card("Code de bonnes pratiques — volontaire",text("Indiquer le chapitre signé, le cas échéant, ou les moyens alternatifs adéquats. Aucune adhésion ni adéquation n’est vérifiée." )+'<p><a href="'+safeUrl(CODE_URL)+'">Source européenne</a></p>',"soft"):"")+card("Responsabilité et classification",text("Renseigner la finalité, le public, la version du système, la justification du rôle et les éléments du préfiltre ; identifier le déclarant habilité avant émission. Les réponses de préfiltre ne constituent pas une classification définitive."),"soft");
+ const evidenceBody=relevant.map(r=>card("Article "+r.article,'<ul class="sources" style="columns:1">'+r.evidencePoints.map(x=>"<li>"+escape(x)+"</li>").join("")+"</ul>")).join("")+(codeRelevant(rows)?card("Code de bonnes pratiques — volontaire",text("Indiquer le chapitre signé, le cas échéant, ou les moyens alternatifs adéquats. Aucune adhésion ni adéquation n’est vérifiée." )+'<p><a href="'+safeUrl(CODE_URL)+'">Source européenne</a></p>',"soft"):"")+card("Responsabilité et classification",text("Renseigner la finalité, le public, la version du système, la justification du rôle et les éléments du préfiltre ; identifier le déclarant habilité avant émission. Les réponses de préfiltre ne constituent pas une classification définitive."),"soft");
  // Keep short cases compact without dropping any content. Longer cases retain a separate identity page.
  if(relevant.length<=4)annexPages.push({title:"Justificatifs et responsabilité",body:evidenceBody+identityBody});
  else {annexPages.push({title:"Éléments justificatifs à documenter",body:evidenceBody});annexPages.push({title:"Déclarant et contexte",body:identityBody});}

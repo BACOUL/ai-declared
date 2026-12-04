@@ -28,3 +28,47 @@ test("reference QR points to matching document only",()=>{
 test("credible declaration contains undertaking and optional company ID without exposing signatory",()=>{const d=buildDraft({...args,companyId:"DEMO-ENTREPRISE-001"});assert.match(d.html,/DEMO-ENTREPRISE-001/);assert.match(d.html,/Déclaration de l’organisation/);assert.match(d.html,/Engagement et réexamen/);assert.match(d.html,/Signature numérique non active/);assert.match(d.annexHtml,/Pilote à désigner/);assert.ok(!d.html.includes("Camille Exemple (fictif)"));});
 
 test("compact sample keeps four annex pages, declarations and evidence private",()=>{const d=buildDraft(args);assert.equal(d.pageCount,2);assert.equal(d.annexPageCount,4);assert.match(d.html,/ad-pdf-0.8/);assert.match(d.html,/Rôle d’AI-Declared/);assert.match(d.annexHtml,/Justificatifs et responsabilité/i);assert.match(d.annexHtml,/Camille Exemple/);assert.match(d.annexHtml,/Tests|tests/);});
+
+test("document copy covers every evidence point and measure state in FR/EN/DE",async()=>{
+ const {documentCopyLabel}=await import("../app/_lib/document-copy.mjs");
+ const {GUIDANCE}=await import("../app/_lib/evidence-guidance.mjs");
+ const {MEASURE_STATES}=await import("../app/_lib/measures.mjs");
+ for(const phrase of [...Object.values(GUIDANCE).flat(),...Object.values(MEASURE_STATES)]){
+  assert.equal(documentCopyLabel(phrase,"fr"),phrase);
+  for(const lang of ["en","de"])assert.ok(documentCopyLabel(phrase,lang),phrase+" absent en "+lang);
+ }
+ assert.throws(()=>documentCopyLabel("Prévue","es"),/Unsupported document locale/);
+});
+
+test("document view projects localized rows without changing decisions or declared material",async()=>{
+ const {projectDocumentView}=await import("../app/_lib/document-view-model.mjs");
+ const {validateMeasures}=await import("../app/_lib/measures.mjs");
+ const d=buildDraft(args);
+ const measures=validateMeasures(d.assessment,args.declaredMeasures);
+ const assessment=structuredClone(d.assessment), answers=structuredClone(args.answers), snapshot=structuredClone(measures);
+ const fr=projectDocumentView({assessment,answers,measures});
+ for(const [locale,role,marking,state,urlLang] of [
+  ["en","Provider","Machine-readable marking","Planned","EN"],
+  ["de","Anbieter","Maschinenlesbare Kennzeichnung","Geplant","DE"],
+ ]){
+  const view=projectDocumentView({assessment,answers,measures,locale});
+  assert.equal(view.roleLabel,role);
+  const french=fr.rows.find(r=>r.id==="T50-2"), translated=view.rows.find(r=>r.id==="T50-2");
+  assert.equal(translated.title,marking);
+  assert.equal(translated.measureLabel,state);
+  assert.notEqual(translated.reason,french.reason);
+  assert.notEqual(translated.evidencePoints[0],french.evidencePoints[0]);
+  assert.deepEqual(view.rows.map(r=>[r.id,r.article,r.status,r.due,r.implementation]),fr.rows.map(r=>[r.id,r.article,r.status,r.due,r.implementation]));
+  assert.deepEqual(view.responseLabels.map(q=>q.id),fr.responseLabels.map(q=>q.id));
+  assert.notEqual(view.responseLabels[0].label,fr.responseLabels[0].label);
+  assert.ok(view.sourceUrls.some(url=>new URL(url).pathname.startsWith("/legal-content/"+urlLang+"/")));
+  assert.ok(view.sourceUrls.some(url=>new URL(url).pathname.startsWith("/en/faqs/transparency")));
+  assert.ok(view.sourceUrls.some(url=>new URL(url).pathname.startsWith("/fr/faqs/code-practice")));
+  assert.equal(JSON.stringify(view).includes(args.declarant),false);
+  assert.equal(JSON.stringify(view).includes(args.declaredMeasures["T50-1"].description),false);
+ }
+ assert.deepEqual(assessment,d.assessment);
+ assert.deepEqual(answers,args.answers);
+ assert.deepEqual({...measures},snapshot);
+ assert.throws(()=>projectDocumentView({assessment,answers,measures,locale:"es"}),/Unsupported document locale/);
+});
