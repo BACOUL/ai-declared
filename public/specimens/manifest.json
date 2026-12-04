@@ -1,23 +1,25 @@
 {
-  "sourceCommit": "b4e003997aeb498bd80c916843a231a815473e60",
-  "workflowRun": 46248263053,
-  "template": "ad-pdf-0.6",
+  "sourceCommit": "e0f1f548028432b20436ac1886fec1d1880d33f8",
+  "render": "Headless Chromium 158 (Playwright), Poppler and ImageMagick",
+  "template": "ad-pdf-0.8",
   "publicFixture": true,
   "assets": [
     {
       "file": "dossier-exemple.pdf",
-      "bytes": 338663,
-      "sha256": "fbcb49ef56e3253844fdce7fcaf20e2f31ab9cf2eb5063df7db5b8484cce6e56"
+      "bytes": 300920,
+      "sha256": "4af52a61ddae5f1a8a8ccebd286f85c66308aa38826c58a5d5342efd98d18780",
+      "pages": 2
     },
     {
       "file": "annexe-exemple.pdf",
-      "bytes": 315269,
-      "sha256": "f862a279c30b747bae4992eab9b9cec7aea283b0110d8d1848e1678cfcab6c28"
+      "bytes": 284404,
+      "sha256": "42e64545630bd414ffac6fefd1c99d3156fabd50f455d3a82be467c1765541b5",
+      "pages": 4
     },
     {
       "file": "declaration-preview.webp",
-      "bytes": 98906,
-      "sha256": "fa430bd6f9b9f2661e0b27817dfa3ea1ff4eaa1e359c1e3bc05d25d5ce14847c"
+      "bytes": 110174,
+      "sha256": "a8b0b575bb436bb9273456b20266443642ae32cd9b2f078a25074ceb195363d4"
     }
   ]
 }

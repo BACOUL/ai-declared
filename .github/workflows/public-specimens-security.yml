@@ -37,9 +37,11 @@ jobs:
           node-version: '22'
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils webp
       - name: Produire des spécimens non vérifiables, sans QR local
+        # Compare aussi les fichiers réellement proposés au téléchargement.
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           test -n "$CHROME_BIN"
+          node scripts/check-public-specimens.mjs --pdf
           node scripts/render-public-specimens.mjs
           cd artifacts/public-specimens
           test "$(pdfinfo dossier-exemple.pdf | awk '/^Pages:/{print $2}')" = 2
