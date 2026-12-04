@@ -82,8 +82,8 @@ const copy:Record<string,{en:string;de:string}>={
     "de": "Vorschau wird erstellt…"
   },
   "Voir ma déclaration personnalisée": {
-    "en": "View my personalised declaration (French PDF)",
-    "de": "Meine personalisierte Erklärung ansehen (PDF auf Französisch)"
+    "en": "Preview my personalised declaration (in French)",
+    "de": "Vorschau meiner personalisierten Erklärung (auf Französisch)"
   },
   "Aperçu de votre dossier": {
     "en": "Dossier preview",

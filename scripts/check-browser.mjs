@@ -65,8 +65,11 @@ try{
  }
  // Verify the commercial transition in both eligible and excluded cases.
  const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const journeyErrors=[];const submissions=[];
+ journey.on("pageerror",error=>journeyErrors.push(String(error)));
+ journey.on("request",request=>{if(request.method()==="POST")submissions.push(new URL(request.url()).pathname);});
  await journey.goto(origin+"/fr/diagnostic");
- const {sampleAnswers}=await import("./sample-document.mjs");
+ const {sampleAnswers,sampleIdentity}=await import("./sample-document.mjs");
  const {nextQuestion,applyAnswer}=await import("../app/_lib/intake.mjs");
  let answers={};
  for(let q=nextQuestion(answers);q;q=nextQuestion(answers)){
@@ -113,17 +116,45 @@ try{
  await journey.locator("#diagnostic-language").selectOption("de");
  assert.equal(await journey.getByLabel("Name des Unternehmens",{exact:true}).inputValue(),initial);
  await journey.getByRole("heading",{name:"Ihre Erklärung vorbereiten",exact:true}).waitFor();
- await journey.locator("#diagnostic-language").selectOption("fr");
- assert.equal(await journey.getByLabel("Raison sociale",{exact:true}).inputValue(),initial);
- await journey.getByRole("button",{name:"Remplir avec une entreprise fictive"}).click();
- await journey.getByLabel("Je déclare être habilité",{exact:false}).check();
- await journey.getByLabel("Je confirme que ces renseignements",{exact:false}).check();
- await journey.getByRole("button",{name:"Contrôler mes renseignements"}).click();
- await journey.getByRole("button",{name:"Voir ma déclaration personnalisée"}).click();
- const preview=journey.frameLocator('iframe[title="Aperçu de la déclaration"]');await preview.getByText("EXEMPLE NON VALABLE",{exact:true}).first().waitFor();
- assert.ok(await preview.getByText("Société Exemple (fictive)",{exact:false}).first().isVisible());
- await journey.getByRole("button",{name:"Annexe",exact:true}).click();await journey.frameLocator('iframe[title="Aperçu de l’annexe"]').getByText("EXEMPLE NON VALABLE",{exact:false}).first().waitFor();
- await journey.screenshot({path:dir+"/diagnostic-offer-mobile.png",fullPage:true,animations:"disabled"});
+ const previewCases=[
+  {lang:"de",fill:"Mit einem fiktiven Unternehmen ausfüllen",org:"Name des Unternehmens",auth:/Ich erkläre, dass ich befugt bin/,confirm:/Ich bestätige, dass diese Angaben/,validate:"Meine Angaben prüfen",preview:"Vorschau meiner personalisierten Erklärung (auf Französisch)",report:"Vorschau der Erklärung (Französisch)",annex:"Anhang",annexTitle:"Vorschau des Anhangs (Französisch)",languageNote:/Vorschau und PDFs.*Französisch/},
+  {lang:"en",fill:"Fill with a fictitious company",org:"Company name",auth:/I declare that I am authorised/,confirm:/I confirm that these details/,validate:"Check my information",preview:"Preview my personalised declaration (in French)",report:"Declaration preview (French)",annex:"Annex",annexTitle:"Annex preview (French)",languageNote:/preview and PDFs.*French/i},
+  {lang:"fr",fill:"Remplir avec une entreprise fictive",org:"Raison sociale",auth:/Je déclare être habilité/,confirm:/Je confirme que ces renseignements/,validate:"Contrôler mes renseignements",preview:"Voir ma déclaration personnalisée",report:"Aperçu de la déclaration",annex:"Annexe",annexTitle:"Aperçu de l’annexe"},
+ ];
+ const preparation=journey.locator("#prepare-declaration");
+ for(const c of previewCases){
+   await journey.locator("#diagnostic-language").selectOption(c.lang);
+   assert.equal(await preparation.getAttribute("lang"),c.lang);
+   if(c.languageNote)await preparation.getByRole("note").filter({hasText:c.languageNote}).waitFor();
+   await preparation.getByRole("button",{name:c.fill,exact:true}).click();
+   const companyInput=preparation.getByLabel(c.org,{exact:true});
+   assert.equal(await companyInput.inputValue(),initial);
+   const validate=preparation.getByRole("button",{name:c.validate,exact:true});
+   assert.ok(await validate.isDisabled());
+   await preparation.getByLabel(c.auth).check();
+   assert.ok(await validate.isDisabled());
+   await preparation.getByLabel(c.confirm).check();
+   await validate.click();
+   await preparation.getByRole("button",{name:c.preview,exact:true}).click();
+   const report=journey.frameLocator(`iframe[title="${c.report}"]`);
+   await report.getByText("EXEMPLE NON VALABLE",{exact:true}).first().waitFor();
+   assert.equal(await report.locator("html").getAttribute("lang"),"fr");
+   assert.ok(await report.getByText(initial,{exact:true}).first().isVisible());
+   assert.equal(await report.getByText(sampleIdentity.declarant,{exact:false}).count(),0,"Nom absent du document principal : "+c.lang);
+   assert.equal(await report.locator("img.demo-qr").count(),0,"Pas de QR actif dans l’aperçu : "+c.lang);
+   await preparation.getByRole("button",{name:c.annex,exact:true}).click();
+   const annex=journey.frameLocator(`iframe[title="${c.annexTitle}"]`);
+   await annex.getByText("EXEMPLE NON VALABLE",{exact:false}).first().waitFor();
+   assert.equal(await annex.locator("html").getAttribute("lang"),"fr");
+   assert.ok(await annex.getByText(sampleIdentity.declarant,{exact:true}).isVisible(),"Nom présent dans l’annexe privée : "+c.lang);
+   await journey.screenshot({path:dir+"/preparation-"+c.lang+"-mobile.png",fullPage:true,animations:"disabled"});
+   await companyInput.fill("Atelier Test (fictif)");
+   assert.equal(await preparation.locator("iframe").count(),0,"Un changement annule l’ancien aperçu : "+c.lang);
+   assert.ok(await validate.isDisabled(),"Une nouvelle confirmation est obligatoire : "+c.lang);
+   console.log("Préparation et aperçu fictif FR via interface "+c.lang+" : OK");
+ }
+ assert.deepEqual(submissions,[],"La préparation et l’aperçu ne doivent pas envoyer de POST");
+ assert.deepEqual(journeyErrors,[],"Aucune erreur JavaScript dans le parcours");
  await journey.goto(origin+"/fr/diagnostic");await journey.locator('input[name="scope"][value="no"]').check();await journey.getByRole("button",{name:"Continuer",exact:true}).click();
  await journey.getByRole("region",{name:"Orientation avant commande"}).waitFor();assert.equal(await journey.getByRole("button",{name:/Préparer ma déclaration/}).count(),0);
  await journey.locator("#diagnostic-language").selectOption("de");await journey.getByRole("region",{name:"Orientierung vor der Bestellung"}).waitFor();assert.equal(await journey.locator('[aria-labelledby="offer-title"]').count(),0);
