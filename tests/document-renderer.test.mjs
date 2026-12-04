@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildDraft} from "../app/_lib/document-renderer.mjs";
+import {sampleAnswers,sampleIdentity} from "../scripts/sample-document.mjs";
+import {readFileSync} from "node:fs";
+const args={...sampleIdentity,answers:sampleAnswers,logoDataUrl:"data:image/png;base64,"+readFileSync(new URL("../public/logo.png",import.meta.url)).toString("base64")};
+test("uses real assessment and logo",()=>{const d=buildDraft(args);assert.match(d.html,/data:image\/png;base64,/);assert.match(d.html,/Délai transitoire/);assert.match(d.html,/2026-12-02/);assert.equal(d.assessment.canPurchase,false);assert.equal(d.pageCount,2);assert.ok(d.annexHtml.includes('Mention à adapter'));assert.ok(!d.html.includes('Réponses déterminantes'));});
+test("escapes declared text",()=>{const d=buildDraft({...args,organization:'<script>alert(1)</script>'});assert.ok(d.html.includes("&lt;script&gt;"));assert.ok(!d.html.includes("<script>"));});
+test("rejects incomplete or sensitive",()=>{assert.throws(()=>buildDraft({...args,answers:{scope:"yes"}}));assert.throws(()=>buildDraft({...args,answers:{scope:"yes",system:"yes",role:"provider",prohibited:"yes"}}));});
+test("rejects invalid ID and logo",()=>{assert.throws(()=>buildDraft({...args,documentId:"AD-REAL-1"}));assert.throws(()=>buildDraft({...args,logoDataUrl:"https://example.com/logo.png"}));});
+test("draft clear, no false signature",()=>{const d=buildDraft(args);assert.match(d.html,/EXEMPLE NON VALABLE/);assert.match(d.html,/Vérification technique inactive/);assert.ok(!d.html.includes("signatureBase64"));});
+
+test("measures remain declarations, distinct from applicability",()=>{const d=buildDraft(args);assert.match(d.html,/DÉCLARATION DE TRANSPARENCE IA/);assert.match(d.html,/3 mesure\(s\) à compléter ou à documenter/);assert.ok(!d.html.includes("DEMO-CAPTURE-01"));assert.match(d.annexHtml,/DEMO-CAPTURE-01/);assert.match(d.annexHtml,/Marquage lisible par machine/);assert.match(d.html,/ni score ni preuve de conformité/);assert.equal(d.assessment.rows.find(r=>r.id==="T50-2").status,"transition");});
+test("rejects measures assigned to nonapplicable rules",()=>assert.throws(()=>buildDraft({...args,declaredMeasures:{"T50-3":{status:"implemented",description:"Test"}}})));
+test("missing measures are not invented",()=>{const d=buildDraft({...args,declaredMeasures:{}});assert.match(d.html,/4 mesure\(s\) à compléter ou à documenter/);assert.match(d.html,/Mesure à renseigner/);});
+test("measure description escapes markup",()=>{const d=buildDraft({...args,declaredMeasures:{"T50-1":{status:"implemented",description:"<script>test</script>"}}});assert.match(d.html,/&lt;script&gt;/);assert.ok(!d.html.includes("<script>"));});
+
+test("private declarant name is confined to annex",()=>{const d=buildDraft(args);assert.ok(d.annexHtml.includes("Camille Exemple (fictif)"));assert.ok(!d.html.includes("Camille Exemple (fictif)"));assert.ok(d.html.includes("Responsable conformité"));});
+test("no declaration without authority",()=>assert.throws(()=>buildDraft({...args,authorized:false})));
+test("reference QR points to matching document only",()=>{
+ const qrDataUrl="data:image/png;base64,iVBORw0KGgo=";
+ const d=buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id="+args.documentId,qrDataUrl}});
+ assert.match(d.html,/QR · référence du document/);
+ assert.throws(()=>buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id=AD-DEMO-OTHER",qrDataUrl}}));
+ assert.throws(()=>buildDraft({...args,verificationDemo:{url:"https://preview.example.org/verify?id="+args.documentId+"&ref=private",qrDataUrl}}));
+});
+
+test("credible declaration contains undertaking and optional company ID without exposing signatory",()=>{const d=buildDraft({...args,companyId:"DEMO-ENTREPRISE-001"});assert.match(d.html,/DEMO-ENTREPRISE-001/);assert.match(d.html,/Déclaration de l’organisation/);assert.match(d.html,/Engagement et réexamen/);assert.match(d.html,/Signature numérique non active/);assert.match(d.annexHtml,/Pilote à désigner/);assert.ok(!d.html.includes("Camille Exemple (fictif)"));});
+
+test("compact sample keeps four annex pages, declarations and evidence private",()=>{const d=buildDraft(args);assert.equal(d.pageCount,2);assert.equal(d.annexPageCount,4);assert.match(d.html,/ad-pdf-0.8/);assert.match(d.html,/Rôle d’AI-Declared/);assert.match(d.annexHtml,/Justificatifs et responsabilité/i);assert.match(d.annexHtml,/Camille Exemple/);assert.match(d.annexHtml,/Tests|tests/);});
+
+test("document copy covers every evidence point and measure state in FR/EN/DE",async()=>{
+ const {documentCopyLabel}=await import("../app/_lib/document-copy.mjs");
+ const {GUIDANCE}=await import("../app/_lib/evidence-guidance.mjs");
+ const {MEASURE_STATES}=await import("../app/_lib/measures.mjs");
+ for(const phrase of [...Object.values(GUIDANCE).flat(),...Object.values(MEASURE_STATES)]){
+  assert.equal(documentCopyLabel(phrase,"fr"),phrase);
+  for(const lang of ["en","de"])assert.ok(documentCopyLabel(phrase,lang),phrase+" absent en "+lang);
+ }
+ assert.throws(()=>documentCopyLabel("Prévue","es"),/Unsupported document locale/);
+});
+
+test("document view projects localized rows without changing decisions or declared material",async()=>{
+ const {projectDocumentView}=await import("../app/_lib/document-view-model.mjs");
+ const {validateMeasures}=await import("../app/_lib/measures.mjs");
+ const d=buildDraft(args);
+ const measures=validateMeasures(d.assessment,args.declaredMeasures);
+ const assessment=structuredClone(d.assessment), answers=structuredClone(args.answers), snapshot=structuredClone(measures);
+ const fr=projectDocumentView({assessment,answers,measures});
+ for(const [locale,role,marking,state,urlLang] of [
+  ["en","Provider","Machine-readable marking","Planned","EN"],
+  ["de","Anbieter","Maschinenlesbare Kennzeichnung","Geplant","DE"],
+ ]){
+  const view=projectDocumentView({assessment,answers,measures,locale});
+  assert.equal(view.roleLabel,role);
+  const french=fr.rows.find(r=>r.id==="T50-2"), translated=view.rows.find(r=>r.id==="T50-2");
+  assert.equal(translated.title,marking);
+  assert.equal(translated.measureLabel,state);
+  assert.notEqual(translated.reason,french.reason);
+  assert.notEqual(translated.evidencePoints[0],french.evidencePoints[0]);
+  assert.deepEqual(view.rows.map(r=>[r.id,r.article,r.status,r.due,r.implementation]),fr.rows.map(r=>[r.id,r.article,r.status,r.due,r.implementation]));
+  assert.deepEqual(view.responseLabels.map(q=>q.id),fr.responseLabels.map(q=>q.id));
+  assert.notEqual(view.responseLabels[0].label,fr.responseLabels[0].label);
+  assert.ok(view.sourceUrls.some(url=>new URL(url).pathname.startsWith("/legal-content/"+urlLang+"/")));
+  assert.ok(view.sourceUrls.some(url=>new URL(url).pathname.startsWith("/en/faqs/transparency")));
+  assert.ok(view.sourceUrls.some(url=>new URL(url).pathname.startsWith("/fr/faqs/code-practice")));
+  assert.equal(JSON.stringify(view).includes(args.declarant),false);
+  assert.equal(JSON.stringify(view).includes(args.declaredMeasures["T50-1"].description),false);
+ }
+ assert.deepEqual(assessment,d.assessment);
+ assert.deepEqual(answers,args.answers);
+ assert.deepEqual({...measures},snapshot);
+ assert.throws(()=>projectDocumentView({assessment,answers,measures,locale:"es"}),/Unsupported document locale/);
+});

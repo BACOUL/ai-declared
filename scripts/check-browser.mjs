@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {setTimeout as delay} from "node:timers/promises";
+import {mkdir,readFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.AD_BROWSER_MODULE);
+const origin="http://127.0.0.1:3000";
+const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","--hostname","127.0.0.1","--port","3000"],{stdio:"inherit"});
+const dir="artifacts/browser";
+await mkdir(dir,{recursive:true});
+let browser;
+async function checkPreview(page){const image=page.locator('img[src="/specimens/declaration-preview.webp"]');await image.scrollIntoViewIfNeeded();await image.waitFor({state:"visible"});await page.waitForFunction(()=>{const img=document.querySelector('img[src="/specimens/declaration-preview.webp"]');return img instanceof HTMLImageElement&&img.complete&&img.naturalWidth>500&&img.getBoundingClientRect().width>100;});assert.ok(await page.getByRole("link",{name:/Télécharger la déclaration PDF/}).isVisible());}
+try{
+ let ready=false;for(let i=0;i<60;i++){try{if((await fetch(origin)).ok){ready=true;break}}catch{}await delay(1000)}assert.ok(ready);
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+ const paths=["/fr","/fr/product","/fr/reglementation","/fr/methodologie","/fr/compliance","/fr/pricing","/fr/faq","/fr/about","/fr/contact","/fr/legal","/fr/privacy","/fr/cookies","/fr/data-processing","/fr/terms","/fr/diagnostic","/verification","/verify"];
+ for(const width of [360,390,768,1440]){
+  const page=await browser.newPage({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500});
+  const errors=[];page.on("pageerror",e=>errors.push(String(e)));
+  for(const path of paths){
+   const response=await page.goto(origin+path);assert.equal(response.status(),200);
+   await page.locator("main").waitFor();
+   await page.evaluate(()=>document.fonts.ready);
+   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,`Débordement ${width}px ${path}: ${JSON.stringify(dimensions)}`);
+   assert.equal(await page.locator("main").count(),1,`main unique ${path}`);
+   assert.equal(await page.locator("h1").count(),1,`h1 unique ${path}`);
+  }
+  await page.goto(origin+"/verify?id=AD-DEMO-TEST-1");
+  assert.ok(await page.getByText("AD-DEMO-TEST-1",{exact:true}).isVisible());
+  assert.ok(await page.getByText("Le QR code ne prouve pas", {exact:false}).isVisible());
+  await page.goto(origin+"/fr");
+  await page.screenshot({path:dir+"/before-menu-"+width+".png",fullPage:true,animations:"disabled"});
+  if(width<1280){
+   const button=page.locator('button[aria-controls="mobile-navigation"]');
+   assert.equal(await button.count(),1);
+   await button.waitFor({state:"visible"});
+   assert.equal(await button.getAttribute("aria-label"),"Ouvrir le menu");
+   assert.equal(await button.getAttribute("aria-expanded"),"false");
+   await button.click();
+   await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="true");
+   assert.equal(await button.getAttribute("aria-label"),"Fermer le menu");
+   assert.ok(await page.getByRole("navigation",{name:"Navigation mobile"}).isVisible());
+   await page.keyboard.press("Escape");
+   await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="false");
+   assert.equal(await button.getAttribute("aria-label"),"Ouvrir le menu");
+   assert.equal(await page.getByRole("navigation",{name:"Navigation mobile"}).count(),0);
+   assert.ok(await button.evaluate(e=>document.activeElement===e));
+   await button.click();
+   await page.getByRole("navigation",{name:"Navigation mobile"}).getByRole("link",{name:"La déclaration",exact:true}).click();
+   await page.waitForURL("**/fr/product");
+   await page.waitForFunction(()=>document.querySelector('button[aria-controls="mobile-navigation"]')?.getAttribute("aria-expanded")==="false");
+   await page.goto(origin+"/fr");
+  }
+  await checkPreview(page);
+  await page.screenshot({path:dir+"/home-"+width+".png",fullPage:true,animations:"disabled"});
+  await page.goto(origin+"/fr/product");
+  await checkPreview(page);
+  const appendix=page.getByRole("link",{name:/Télécharger l’annexe PDF fictive/});assert.ok(await appendix.isVisible());
+  await page.screenshot({path:dir+"/product-"+width+".png",fullPage:true,animations:"disabled"});
+  assert.equal(errors.length,0,errors.join("\n"));
+  console.log("Recette navigateur "+width+"px : OK");
+  await page.close();
+ }
+ // Verify the commercial transition in both eligible and excluded cases.
+ const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const journeyErrors=[];const submissions=[];
+ journey.on("pageerror",error=>journeyErrors.push(String(error)));
+ journey.on("request",request=>{if(request.method()==="POST")submissions.push(new URL(request.url()).pathname);});
+ await journey.goto(origin+"/fr/diagnostic");
+ const {sampleAnswers,sampleIdentity}=await import("./sample-document.mjs");
+ const {nextQuestion,applyAnswer}=await import("../app/_lib/intake.mjs");
+ let answers={};
+ for(let q=nextQuestion(answers);q;q=nextQuestion(answers)){
+  const value=sampleAnswers[q.id];assert.ok(value,"Fixture missing "+q.id);
+  console.log("Diagnostic — question "+q.id);
+  await journey.locator(`input[name="${q.id}"][value="${value}"]`).check();
+  await journey.waitForFunction(()=>!document.querySelector('form button[type="submit"]')?.disabled);
+  if(q.id==="scope"){
+   const language=journey.locator("#diagnostic-language");
+   await language.selectOption("de");
+   await journey.getByRole("button",{name:"Weiter",exact:true}).waitFor();
+   assert.equal(await journey.locator("main").getAttribute("lang"),"de");
+   assert.ok(await journey.locator(`input[name="${q.id}"][value="${value}"]`).isChecked());
+   await journey.getByRole("button",{name:"Weiter",exact:true}).click();
+   answers=applyAnswer(answers,q.id,value);
+   await language.selectOption("en");
+   assert.equal(await journey.locator("main").getAttribute("lang"),"en");
+   assert.match(await journey.locator("h1").innerText(),/artificial intelligence system/i);
+   await language.selectOption("fr");
+ }else{
+   await journey.getByRole("button",{name:"Continuer",exact:true}).click();answers=applyAnswer(answers,q.id,value);
+ }
+ }
+ for(const [lang,heading,summary,price] of [["en","Your regulatory guidance","Review my answers",/89/],["de","Ihre rechtliche Orientierung","Meine Antworten ansehen",/89/]]){
+   await journey.locator("#diagnostic-language").selectOption(lang);
+   await journey.getByRole("heading",{name:heading,exact:true}).waitFor();
+   assert.equal(await journey.locator("main").getAttribute("lang"),lang);
+   assert.ok(await journey.getByRole("button",{name:lang==="en"?/Prepare my declaration/:/Meine Erklärung vorbereiten/}).isVisible());
+   assert.match(await journey.locator('[aria-labelledby="offer-title"]').innerText(),price);
+   assert.ok(await journey.locator('[aria-labelledby="offer-title"] [role="note"]').isVisible());
+   await journey.getByText(summary,{exact:true}).click();
+   assert.ok(await journey.locator("main details dl dt").count()>0);
+   await journey.getByText(summary,{exact:true}).click();
+   const dimensions=await journey.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));
+   assert.ok(dimensions.scroll<=dimensions.width+2,"Overflow in "+lang);
+   await journey.screenshot({path:dir+"/diagnostic-"+lang+"-mobile.png",fullPage:true,animations:"disabled"});
+ }
+ await journey.locator("#diagnostic-language").selectOption("fr");
+ const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 89 € HT/});await offer.waitFor();await offer.click();
+ await journey.locator("#diagnostic-language").selectOption("en");
+ await journey.getByRole("button",{name:"Fill with a fictitious company"}).click();
+ const company=journey.getByLabel("Company name",{exact:true});
+ const initial=await company.inputValue();assert.ok(initial);
+ await journey.locator("#diagnostic-language").selectOption("de");
+ assert.equal(await journey.getByLabel("Name des Unternehmens",{exact:true}).inputValue(),initial);
+ await journey.getByRole("heading",{name:"Ihre Erklärung vorbereiten",exact:true}).waitFor();
+ const previewCases=[
+  {lang:"de",fill:"Mit einem fiktiven Unternehmen ausfüllen",org:"Name des Unternehmens",auth:/Ich erkläre, dass ich befugt bin/,confirm:/Ich bestätige, dass diese Angaben/,validate:"Meine Angaben prüfen",preview:"Vorschau meiner personalisierten Erklärung (auf Französisch)",report:"Vorschau der Erklärung (Französisch)",annex:"Anhang",annexTitle:"Vorschau des Anhangs (Französisch)",languageNote:/Vorschau und PDFs.*Französisch/},
+  {lang:"en",fill:"Fill with a fictitious company",org:"Company name",auth:/I declare that I am authorised/,confirm:/I confirm that these details/,validate:"Check my information",preview:"Preview my personalised declaration (in French)",report:"Declaration preview (French)",annex:"Annex",annexTitle:"Annex preview (French)",languageNote:/preview and PDFs.*French/i},
+  {lang:"fr",fill:"Remplir avec une entreprise fictive",org:"Raison sociale",auth:/Je déclare être habilité/,confirm:/Je confirme que ces renseignements/,validate:"Contrôler mes renseignements",preview:"Voir ma déclaration personnalisée",report:"Aperçu de la déclaration",annex:"Annexe",annexTitle:"Aperçu de l’annexe"},
+ ];
+ const preparation=journey.locator("#prepare-declaration");
+ for(const c of previewCases){
+   await journey.locator("#diagnostic-language").selectOption(c.lang);
+   assert.equal(await preparation.getAttribute("lang"),c.lang);
+   if(c.languageNote)await preparation.getByRole("note").filter({hasText:c.languageNote}).waitFor();
+   await preparation.getByRole("button",{name:c.fill,exact:true}).click();
+   const companyInput=preparation.getByLabel(c.org,{exact:true});
+   assert.equal(await companyInput.inputValue(),initial);
+   const validate=preparation.getByRole("button",{name:c.validate,exact:true});
+   assert.ok(await validate.isDisabled());
+   await preparation.getByLabel(c.auth).check();
+   assert.ok(await validate.isDisabled());
+   await preparation.getByLabel(c.confirm).check();
+   await validate.click();
+   await preparation.getByRole("button",{name:c.preview,exact:true}).click();
+   const report=journey.frameLocator(`iframe[title="${c.report}"]`);
+   await report.getByText("EXEMPLE NON VALABLE",{exact:true}).first().waitFor();
+   assert.equal(await report.locator("html").getAttribute("lang"),"fr");
+   assert.ok(await report.getByText(initial,{exact:true}).first().isVisible());
+   assert.equal(await report.getByText(sampleIdentity.declarant,{exact:false}).count(),0,"Nom absent du document principal : "+c.lang);
+   assert.equal(await report.locator("img.demo-qr").count(),0,"Pas de QR actif dans l’aperçu : "+c.lang);
+   await preparation.getByRole("button",{name:c.annex,exact:true}).click();
+   const annex=journey.frameLocator(`iframe[title="${c.annexTitle}"]`);
+   await annex.getByText("EXEMPLE NON VALABLE",{exact:false}).first().waitFor();
+   assert.equal(await annex.locator("html").getAttribute("lang"),"fr");
+   assert.ok(await annex.getByText(sampleIdentity.declarant,{exact:true}).isVisible(),"Nom présent dans l’annexe privée : "+c.lang);
+   await journey.screenshot({path:dir+"/preparation-"+c.lang+"-mobile.png",fullPage:true,animations:"disabled"});
+   await companyInput.fill("Atelier Test (fictif)");
+   assert.equal(await preparation.locator("iframe").count(),0,"Un changement annule l’ancien aperçu : "+c.lang);
+   assert.ok(await validate.isDisabled(),"Une nouvelle confirmation est obligatoire : "+c.lang);
+   console.log("Préparation et aperçu fictif FR via interface "+c.lang+" : OK");
+ }
+ assert.deepEqual(submissions,[],"La préparation et l’aperçu ne doivent pas envoyer de POST");
+ assert.deepEqual(journeyErrors,[],"Aucune erreur JavaScript dans le parcours");
+ await journey.goto(origin+"/fr/diagnostic");await journey.locator('input[name="scope"][value="no"]').check();await journey.getByRole("button",{name:"Continuer",exact:true}).click();
+ await journey.getByRole("region",{name:"Orientation avant commande"}).waitFor();assert.equal(await journey.getByRole("button",{name:/Préparer ma déclaration/}).count(),0);
+ await journey.locator("#diagnostic-language").selectOption("de");await journey.getByRole("region",{name:"Orientierung vor der Bestellung"}).waitFor();assert.equal(await journey.locator('[aria-labelledby="offer-title"]').count(),0);
+ await journey.close();
+ // Verify actual downloadable PDFs on the product page.
+ const page=await browser.newPage();
+ await page.goto(origin+"/fr/product");
+ await checkPreview(page);
+ for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf"]){const response=await page.request.get(origin+"/specimens/"+name);assert.equal(response.status(),200);assert.equal((await response.body()).subarray(0,5).toString(),"%PDF-");}
+ await page.close();
+ console.log("Aperçu produit : OK");
+}finally{await browser?.close();child.kill("SIGTERM");}

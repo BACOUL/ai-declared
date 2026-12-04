@@ -1,0 +1,58 @@
+name: AI-Declared — spécimens publics et audit sécurité
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Audit production et développement
+        run: |
+          mkdir -p artifacts/security
+          npm audit --omit=dev --json > artifacts/security/production.json || true
+          npm audit --json > artifacts/security/full.json || true
+          node -e 'for(const n of ["production","full"]){const a=require("./artifacts/security/"+n+".json");if(a.error||!a.metadata)throw Error("Audit npm indisponible");console.log("AUDIT "+n+" "+JSON.stringify(a.metadata.vulnerabilities));for(const [k,v] of Object.entries(a.vulnerabilities||{}))console.log("DEPENDENCY "+n+" "+JSON.stringify({name:k,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));}'
+      - name: Exiger zéro vulnérabilité npm sur les dépendances actives
+        run: |
+          node -e 'for(const n of ["production","full"]){const a=require("./artifacts/security/"+n+".json");if(a.error||!a.metadata||a.metadata.vulnerabilities.total!==0)throw Error("Audit non conforme : "+n);}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit
+          path: artifacts/security/
+          retention-days: 7
+  specimens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils webp
+      - name: Produire des spécimens non vérifiables, sans QR local
+        # Compare aussi les fichiers réellement proposés au téléchargement.
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          node scripts/check-public-specimens.mjs --pdf
+          node scripts/render-public-specimens.mjs
+          cd artifacts/public-specimens
+          test "$(pdfinfo dossier-exemple.pdf | awk '/^Pages:/{print $2}')" = 2
+          test "$(pdfinfo annexe-exemple.pdf | awk '/^Pages:/{print $2}')" = "$(node -p "require('./metadata.json').expectedAnnexPages")"
+          pdftotext dossier-exemple.pdf dossier.txt
+          grep -q 'EXEMPLE NON VALABLE' dossier.txt
+          pdftoppm -f 1 -l 1 -r 120 -png -singlefile dossier-exemple.pdf preview
+          cwebp -q 87 preview.png -o declaration-preview.webp
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf","declaration-preview.webp"]){const bytes=readFileSync(name);if(bytes.length>1000000||bytes.length<10000)throw Error("Taille inattendue");console.log("AD_ASSET_BEGIN "+name+" "+bytes.length+" "+createHash("sha256").update(bytes).digest("hex"));const data=bytes.toString("base64");for(let i=0;i<data.length;i+=4000)console.log("AD_ASSET_CHUNK "+data.slice(i,i+4000));console.log("AD_ASSET_END "+name);}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-specimens
+          path: artifacts/public-specimens/
+          retention-days: 7

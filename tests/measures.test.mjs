@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {evaluate} from "../app/_lib/regulatory.mjs";
+import {canPrepare,eligibleRows,validateMeasures} from "../app/_lib/measures.mjs";
+import {sampleAnswers,sampleIdentity} from "../scripts/sample-document.mjs";
+const a=evaluate(sampleAnswers,sampleIdentity.issuedDate);
+test("eligible rows",()=>assert.equal(eligibleRows(a).length,4));
+test("valid declared measures",()=>assert.equal(validateMeasures(a,sampleIdentity.declaredMeasures)["T50-1"].status,"implemented"));
+test("unknown allowed",()=>assert.equal(validateMeasures(a,{"T50-1":{status:"unknown"}})["T50-1"].status,"unknown"));
+test("description required",()=>assert.throws(()=>validateMeasures(a,{"T50-1":{status:"implemented"}})));
+test("reject irrelevant",()=>assert.throws(()=>validateMeasures(a,{"T50-3":{status:"unknown"}})));
+test("reject excessive description",()=>assert.throws(()=>validateMeasures(a,{"T50-1":{status:"implemented",description:"x".repeat(181)}})));
+test("review blocks collection",()=>{const r=evaluate({scope:"unknown"},sampleIdentity.issuedDate);assert.equal(canPrepare(r),false);assert.throws(()=>validateMeasures(r,{}));});

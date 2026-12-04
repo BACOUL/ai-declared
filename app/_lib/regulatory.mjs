@@ -1,0 +1,31 @@
+import {validateAnswers,orientation} from "./intake.mjs";
+import {ruleSourceIds} from "./legal-catalog.mjs";
+import {message} from "./regulatory-locales.mjs";
+export const RULESET_VERSION="ad-rules-2026-12-01.2";
+// ISO calendar dates, never browser locale strings. Same legal rules for all translations.
+export const TRANSPARENCY_START="2026-08-02";
+export const MARKING_TRANSITION_END="2026-12-02";
+export const LEGAL_SOURCE_IDS=Object.freeze({A4:"AI_ACT_ART_4",T50:"AI_ACT_ART_50",TRANSITION:"AI_ACT_ART_111",AMENDMENT:"EU_2026_1744",GUIDANCE:"EC_ART_50_FAQ"});
+const SRC111="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-111";
+const SRC50="https://ai-act-service-desk.ec.europa.eu/fr/ai-act/article-50",SRC4="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4",GUIDE="https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act",AMEND="https://eur-lex.europa.eu/legal-content/FR/ALL/?uri=OJ%3AL_202601744";
+export function evaluate(input,date){const a=validateAnswers(input);if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date+"T00:00:00Z").toISOString().slice(0,10)!==date||date<TRANSPARENCY_START)throw new Error("Date hors périmètre ou invalide");
+ const result={version:RULESET_VERSION,evaluationDate:date,orientation:orientation(a),canPurchase:false,rows:[],limitationIds:["limit_prototype","limit_scope","limit_date"],limitations:["limit_prototype","limit_scope","limit_date"].map(id=>message(id).text)};
+ const add=(id,article,title,status,reason,action,evidence,source=SRC50,due="2026-08-02",extra=[])=>result.rows.push({id,article,title,status,reason:reason.text,action:action? action.text:"",evidence:evidence?evidence.text:"",messageIds:{reason:reason.id,action:action?action.id:null,evidence:evidence?evidence.id:null},source,due,additionalSources:extra,sourceIds:ruleSourceIds(id),implementation:"non_verifiee"});
+ if(result.orientation.kind==="review"||result.orientation.kind==="incomplete"){const reason=result.orientation.reason;if(reason==="biometric_review"&&["deployer","both"].includes(a.role))add("T50-3","50(3)","Information biométrie / émotions","revue_specialisee",message("biometric_review"),message("biometric_action"),message("biometric_evidence"));return result;}
+ const provider=["provider","both"].includes(a.role),deployer=["deployer","both"].includes(a.role);
+ const na="non_applicable",ind="indetermine",ap="applicable",rev="revue_specialisee",trans="transition";
+ const row=(id,art,title,status,reason,action,evidence,due,extra)=>add(id,art,title,status,reason,[ap,trans,rev,ind].includes(status)?action:"", [ap,trans,rev,ind].includes(status)?evidence:"",SRC50,due,extra);
+ let s=!provider?na:a.interaction==="no"?na:a.interaction!=="yes"?ind:a.obvious==="yes"?na:a.obvious==="no"?ap:ind;
+ row("T50-1","50(1)","Information lors de l'interaction",s,!provider?message("provider_absent"):a.interaction==="no"?message("interaction_absent"):a.obvious==="yes"?message("interaction_obvious"):a.obvious==="no"?message("interaction_not_obvious"):message("conditions_unclear"),message("interaction_action"),message("interaction_evidence"));
+ s=!provider?na:a.synthetic==="no"?na:a.synthetic!=="yes"?ind:a.outputScope!=="yes"?rev:a.editingOnly==="yes"?na:a.editingOnly!=="no"?ind:a.marketDate==="unknown"&&date<MARKING_TRANSITION_END?ind:a.marketDate==="before"&&date<MARKING_TRANSITION_END?trans:ap;
+ row("T50-2","50(2)","Marquage détectable par machine",s,!provider?message("provider_absent"):a.synthetic==="no"?message("synthetic_absent"):a.outputScope&&a.outputScope!=="yes"?message("output_review"):a.editingOnly==="yes"?message("editing_exception"):s===trans?message("marking_transition"):s===ap&&a.marketDate==="unknown"?message("marking_unknown_date"):s===ap?message("marking_applicable"):message("info_missing"),message("marking_action"),message("marking_evidence"),a.marketDate==="before"?MARKING_TRANSITION_END:a.marketDate==="unknown"?null:TRANSPARENCY_START,[GUIDE,AMEND,SRC111]);
+ row("T50-3","50(3)","Information biométrie / émotions",na,!deployer?message("deployer_absent"):message("biometric_absent"),"","");
+ s=!deployer||a.synthetic==="no"||a.deepfake==="no"?na:a.deepfake!=="yes"?ind:a.recentContent==="no"?na:a.recentContent!=="yes"?ind:ap;
+ row("T50-4A","50(4), al. 1–2","Signalement des hypertrucages",s,!deployer?message("deployer_absent"):a.recentContent==="no"?message("deepfake_prior"):a.deepfake==="no"||a.synthetic==="no"?message("deepfake_absent"):a.artistic==="yes"?message("artistic_adapted"):message("conditions_declared"),a.artistic==="yes"?message("artistic_action"):message("deepfake_action"),message("deepfake_evidence"),undefined,[GUIDE]);
+ s=!deployer||a.synthetic==="no"||a.publicText==="no"?na:a.publicText!=="yes"?ind:a.recentContent==="no"?na:a.recentContent!=="yes"?ind:a.humanReview==="yes"&&a.editorial==="yes"?na:a.humanReview==="no"||a.editorial==="no"?ap:ind;
+ row("T50-4B","50(4), al. 3–4","Signalement des textes d'intérêt public",s,!deployer?message("deployer_absent"):a.recentContent==="no"?message("text_prior"):a.publicText==="no"||a.synthetic==="no"?message("text_absent"):a.humanReview==="yes"&&a.editorial==="yes"?message("editorial_exception"):s===ap?message("editorial_incomplete"):message("conditions_unestablished"),message("text_action"),message("text_evidence"),undefined,[GUIDE]);
+ const upstream=result.rows.filter(x=>["T50-1","T50-2","T50-3","T50-4A","T50-4B"].includes(x.id));s=upstream.some(x=>x.status===ap)?ap:upstream.some(x=>x.status===ind||x.status===rev)?ind:upstream.some(x=>x.status===trans)?trans:na;
+ const onlyMarking=upstream.every(x=>x.id==="T50-2"||x.status===na);
+ row("T50-5","50(5)","Clarté, accessibilité et moment de l'information",s,onlyMarking?message("clarity_marking_only"):message("clarity_general"),message("clarity_action"),message("clarity_evidence"),s===trans?MARKING_TRANSITION_END:undefined,[GUIDE]);
+ add("A4","4","Développement de la maîtrise de l'IA",ap,message("literacy_scope"),message("literacy_action"),message("literacy_evidence"),SRC4,"2025-02-02");result.rows[result.rows.length-1].implementation=({yes:"documentee_declaree",partial:"partielle_declaree",no:"non_documentee_declaree",unknown:"non_renseignee"})[a.literacy]||"non_renseignee";
+ return result;}
