@@ -140,3 +140,41 @@ test("transparency HTML suppresses a notice when the associated rule is not appl
  assert.doesNotMatch(html,/Vous échangez avec un assistant/);
  assert.match(html,/ne dispense pas/);
 });
+
+test("localized templates keep the same decisions and declared facts private",()=>{
+ const fr=buildDraft(args);
+ for(const [locale,heading,appendix,warning,verification,authority] of [
+  ["en","AI TRANSPARENCY DECLARATION","ANNEX","INVALID SAMPLE","Digital signature inactive","Self-reported confirmation"],
+  ["de","KI-TRANSPARENZERKLÄRUNG","ANHANG","UNGÜLTIGES MUSTER","Digitale Signatur inaktiv","Bestätigung der Eigenangaben"],
+ ]){
+  const d=buildDraft({...args,locale});
+  assert.deepEqual(d.assessment,fr.assessment);
+  assert.equal(d.pageCount,2);
+  assert.equal(d.annexPageCount,4);
+  for(const html of [d.html,d.annexHtml]){
+   assert.ok(html.includes('<html lang="'+locale+'">'));
+   assert.ok(html.includes(warning));
+   assert.ok(html.includes(args.documentId));
+   assert.match(html,/default-src 'none'/);
+   assert.doesNotMatch(html,/EXEMPLE NON VALABLE|Spécimen non valable|Réponses déterminantes|Identification déclarative|Déclaration de transparence IA|Exemple fictif, non délivré|Habilitation et exactitude|Indiquer le chapitre signé|Renseigner la finalité/);
+   assert.ok(html.includes("[EN]"));
+   assert.ok(html.includes("[FR]"));
+  }
+  assert.ok(d.html.includes(heading));
+  assert.ok(d.html.includes(verification));
+  assert.ok(d.html.includes(args.organization));
+  assert.ok(!d.html.includes(args.declarant) && !d.html.includes("DEMO-CAPTURE-01"));
+  assert.ok(d.annexHtml.includes(appendix));
+  assert.ok(d.annexHtml.includes(authority));
+  assert.ok(d.annexHtml.includes(args.declarant));
+  assert.ok(d.annexHtml.includes("DEMO-CAPTURE-01"));
+  const verified=buildDraft({...args,locale,verificationDemo:{
+   url:"https://preview.example.org/verify?id="+args.documentId,qrDataUrl:"data:image/png;base64,iVBORw0KGgo=",
+  }});
+  assert.match(verified.html,/class="demo-qr"/);
+  assert.doesNotMatch(verified.html,/QR de démonstration|QR de référence documentaire/);
+  const escaped=buildDraft({...args,locale,organization:"<em>fictif</em>"});
+  assert.ok(escaped.html.includes("&lt;em&gt;fictif&lt;/em&gt;"));
+ }
+ assert.throws(()=>buildDraft({...args,locale:"es"}),/Unsupported document locale/);
+});
