@@ -83,3 +83,32 @@ test("one issuance returns four files for the exact same fictitious snapshot",as
  assert.equal(records.length,1);
  for(const key of ["pdf","annex","registryCsv","transparencyHtml"])assert.ok(!Object.hasOwn(records[0],key));
 });
+
+test("language is fixed for all four documents and never expands the registry record",async()=>{
+ for(const [locale,warning,htmlWarning] of [
+  ["en","INVALID SAMPLE","DO NOT PUBLISH"],["de","UNGÜLTIGES MUSTER","NICHT VERÖFFENTLICHEN"],
+ ]){
+  const {adapters,records}=setup();
+  const pending={...input,locale};
+  const pages=[];
+  const result=await issueDemo(pending,{...adapters,
+   makeQr:async url=>{pending.locale="fr";return adapters.makeQr(url);},
+   render:async({html,expectedPages})=>{pages.push(html);return {pdf:fakePdf(),pages:expectedPages};},
+  });
+  assert.equal(result.locale,locale);
+  assert.equal(pages.length,2);
+  for(const html of pages){
+   assert.ok(html.includes('<html lang="'+locale+'">'));
+   assert.ok(html.includes(warning));
+   assert.ok(html.includes(result.documentId));
+  }
+  const csv=Buffer.from(result.registryCsv,"base64").toString("utf8");
+  const html=Buffer.from(result.transparencyHtml,"base64").toString("utf8");
+  assert.ok(csv.includes(warning)&&csv.includes(result.documentId));
+  assert.ok(html.includes(htmlWarning)&&html.includes(result.documentId));
+  assert.ok(!Object.hasOwn(records[0],"locale"));
+ }
+ const {adapters,calls}=setup();
+ for(const locale of ["es","FR",null,[]])await assert.rejects(issueDemo({...input,locale},adapters),/Langue des documents/);
+ assert.deepEqual(calls,[]);
+});

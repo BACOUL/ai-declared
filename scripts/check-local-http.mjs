@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {spawn} from "node:child_process";
+import {spawn,execFileSync} from "node:child_process";
 import {setTimeout as delay} from "node:timers/promises";
 import {sampleAnswers,sampleIdentity} from "./sample-document.mjs";
 import {IDENTITY_FIELDS} from "../app/_lib/identity.mjs";
@@ -37,10 +37,12 @@ await run("dev",async()=>{
  assert.equal((await issue(input,{origin:"https://example.invalid"})).status,403);
  assert.equal((await issue({...input,identity:{...identity,confirmed:false}})).status,422);
  assert.equal((await issue({...input,identity:{...identity,organization:"Entreprise réelle"}})).status,422);
+ assert.equal((await issue({...input,locale:"es"})).status,422);
  const r=await issue();
  assert.equal(r.status,200,await r.clone().text().then(t=>r.ok?"":t));
  assert.equal(r.headers.get("cache-control"),"no-store");
  const out=await r.json();
+ assert.equal(out.locale,"fr");
  assert.match(out.documentId,/^AD-DEMO-/);
  assert.match(out.token,/^[a-f0-9]{48}$/);
  const pdf=Buffer.from(out.pdf,"base64"),annex=Buffer.from(out.annex,"base64");
@@ -63,5 +65,22 @@ await run("dev",async()=>{
  assert.equal(rec.status,"demo");assert.ok(!("declarant" in rec));assert.ok(!("pdf" in rec));assert.ok(!("annex" in rec));assert.ok(!("registryCsv" in rec));assert.ok(!("transparencyHtml" in rec));
  assert.equal((await fetch(origin+"/api/verification?ref="+"a".repeat(48))).status,404);
  assert.equal((await fetch(origin+"/api/verification?ref=../")).status,404);
+ const german=await issue({...input,locale:"de"});
+ assert.equal(german.status,200,await german.clone().text().then(t=>german.ok?"":t));
+ const localized=await german.json();
+ assert.equal(localized.locale,"de");
+ const localizedPdf=Buffer.from(localized.pdf,"base64"),localizedAnnex=Buffer.from(localized.annex,"base64");
+ const extract=bytes=>execFileSync("pdftotext",["-layout","-","-"],{input:bytes,encoding:"utf8"});
+ const content=extract(localizedPdf),privateContent=extract(localizedAnnex);
+ assert.ok(content.includes("KI-TRANSPARENZERKLÄRUNG"));
+ assert.ok(privateContent.includes("ANHANG"));
+ for(const part of [content,privateContent,Buffer.from(localized.registryCsv,"base64").toString("utf8"),Buffer.from(localized.transparencyHtml,"base64").toString("utf8")]){
+  assert.ok(part.includes(localized.documentId));
+ }
+ assert.ok(!content.includes("Camille Exemple"));
+ assert.ok(privateContent.includes("Camille Exemple"));
+ const localVerification=await (await fetch(origin+"/api/verification?ref="+localized.token)).json();
+ assert.equal(localVerification.sha256,digestPdf(localizedPdf));
+ assert.ok(!Object.hasOwn(localVerification,"locale"));
  console.log("Délivrance HTTP locale, PDF/annexe/CSV/HTML, référence, SHA-256 et confidentialité : OK");
 });

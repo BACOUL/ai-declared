@@ -3,9 +3,11 @@ import {buildDraft} from "./document-renderer.mjs";
 import {validateIdentity} from "./identity.mjs";
 import {buildDemoRegistryCsv} from "./registry-export.mjs";
 import {buildDemoTransparencyHtml} from "./transparency-export.mjs";
+import {LEGAL_LOCALES} from "./legal-catalog.mjs";
 const LIMIT=5*1024*1024;
 export function validateDemoInput(input){
- if(!input||typeof input!=="object"||Array.isArray(input)||Object.keys(input).some(k=>!["answers","identity","declaredMeasures"].includes(k)))throw Error("Dossier invalide");
+ if(!input||typeof input!=="object"||Array.isArray(input)||Object.keys(input).some(k=>!["answers","identity","declaredMeasures","locale"].includes(k)))throw Error("Dossier invalide");
+ if(input.locale!==undefined&&!LEGAL_LOCALES.includes(input.locale))throw Error("Langue des documents non prise en charge");
  const identity=validateIdentity(input.identity);
  if(!/ficti(?:f|ve)/i.test(identity.organization)||!/ficti(?:f|ve)/i.test(identity.declarant))throw Error("Indiquez une organisation et un déclarant fictifs");
  return identity;
@@ -16,15 +18,16 @@ export async function issueDemo(input,{origin,logoDataUrl,makeQr,render,store,no
  // Snapshot all questionnaire and measure data before any asynchronous adapter.
  const snapshot=structuredClone(input);
  const identity=validateDemoInput(snapshot);
+ const locale=snapshot.locale??"fr";
  if(typeof makeQr!=="function"||typeof render!=="function"||typeof store!=="function")throw Error("Adaptateurs de démonstration requis");
  const token=newToken(),documentId="AD-DEMO-"+newToken().slice(0,20).toUpperCase(),issuedDate=now.toISOString().slice(0,10);
  const url=verificationUrl(origin,token);
- const base={...identity,answers:snapshot.answers,declaredMeasures:snapshot.declaredMeasures,documentId,issuedDate,logoDataUrl};
+ const base={...identity,answers:snapshot.answers,declaredMeasures:snapshot.declaredMeasures,documentId,issuedDate,logoDataUrl,locale};
  // Reject invalid answers and measures before invoking any rendering adapter.
  const validated=buildDraft(base);
  const registryCsv=buildDemoRegistryCsv({assessment:validated.assessment,answers:snapshot.answers,
-  declaredMeasures:snapshot.declaredMeasures??{},documentId,locale:"fr"});
- const transparencyHtml=buildDemoTransparencyHtml({assessment:validated.assessment,documentId,locale:"fr"});
+  declaredMeasures:snapshot.declaredMeasures??{},documentId,locale});
+ const transparencyHtml=buildDemoTransparencyHtml({assessment:validated.assessment,documentId,locale});
  const qrUrl=documentQrUrl(origin,documentId);
  const qrDataUrl=await makeQr(qrUrl);
  const draft=buildDraft({...base,verificationDemo:{url:qrUrl,qrDataUrl}});
@@ -40,7 +43,7 @@ export async function issueDemo(input,{origin,logoDataUrl,makeQr,render,store,no
  // No private file, personal declarant, or answers sent to the registry adapter.
  // Return files only after successful registry persistence.
  await store(record);
- return {documentId,token,verificationUrl:url,qrUrl,pdf:pdf.toString("base64"),annex:annex.toString("base64"),
+ return {documentId,token,locale,verificationUrl:url,qrUrl,pdf:pdf.toString("base64"),annex:annex.toString("base64"),
   registryCsv:Buffer.from(registryCsv,"utf8").toString("base64"),
   transparencyHtml:Buffer.from(transparencyHtml,"utf8").toString("base64")};
 }

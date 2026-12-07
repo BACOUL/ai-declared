@@ -47,8 +47,7 @@ const copy = {
     "prepare": "Préparer ma déclaration",
     "opened": "Préparation ouverte",
     "specimen": "Voir le spécimen PDF",
-    "demo": "Prévisualisation gratuite : données fictives uniquement, aucun paiement ni commande réelle.",
-    "frOnly": ""
+    "demo": "Prévisualisation gratuite : données fictives uniquement, aucun paiement ni commande réelle."
   },
   "en": {
     "home": "Home",
@@ -95,8 +94,7 @@ const copy = {
     "prepare": "Prepare my declaration",
     "opened": "Preparation form open",
     "specimen": "View the French sample PDF",
-    "demo": "Free preview: fictitious data only, no payment or real order.",
-    "frOnly": "The PDF preview is currently available in French only. Your diagnostic and answers remain available in your chosen language. No real purchase is available."
+    "demo": "Free preview: fictitious data only, no payment or real order."
   },
   "de": {
     "home": "Startseite",
@@ -143,8 +141,7 @@ const copy = {
     "prepare": "Meine Erklärung vorbereiten",
     "opened": "Vorbereitungsformular geöffnet",
     "specimen": "Französisches PDF-Muster ansehen",
-    "demo": "Kostenlose Vorschau: nur fiktive Daten, keine Zahlung oder echte Bestellung.",
-    "frOnly": "Die PDF-Vorschau ist derzeit nur auf Französisch verfügbar. Ihr Check und Ihre Antworten bleiben in der gewählten Sprache verfügbar. Ein tatsächlicher Kauf ist nicht möglich."
+    "demo": "Kostenlose Vorschau: nur fiktive Daten, keine Zahlung oder echte Bestellung."
   }
 } as const;
 export function diagnosticCopy(locale:Locale){return copy[locale];}

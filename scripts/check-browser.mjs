@@ -107,7 +107,7 @@ try{
    assert.equal(await journey.locator("main").getAttribute("lang"),lang);
    assert.ok(await journey.getByRole("button",{name:lang==="en"?/Prepare my declaration/:/Meine Erklärung vorbereiten/}).isVisible());
    assert.match(await journey.locator('[aria-labelledby="offer-title"]').innerText(),price);
-   assert.ok(await journey.locator('[aria-labelledby="offer-title"] [role="note"]').isVisible());
+   assert.equal(await journey.locator('[aria-labelledby="offer-title"] [role="note"]').count(),0);
    const comparison=journey.getByText(lang==="en"?"Compare plans":"Angebote vergleichen",{exact:true});
    await comparison.click();
    const pro=journey.locator('[data-plan="professional"]');
@@ -136,15 +136,16 @@ try{
  assert.equal(await journey.getByLabel("Name des Unternehmens",{exact:true}).inputValue(),initial);
  await journey.getByRole("heading",{name:"Ihre Erklärung vorbereiten",exact:true}).waitFor();
  const previewCases=[
-  {lang:"de",fill:"Mit einem fiktiven Unternehmen ausfüllen",org:"Name des Unternehmens",auth:/Ich erkläre, dass ich befugt bin/,confirm:/Ich bestätige, dass diese Angaben/,validate:"Meine Angaben prüfen",preview:"Vorschau meiner personalisierten Erklärung (auf Französisch)",report:"Vorschau der Erklärung (Französisch)",annex:"Anhang",annexTitle:"Vorschau des Anhangs (Französisch)",languageNote:/Vorschau und PDFs.*Französisch/},
-  {lang:"en",fill:"Fill with a fictitious company",org:"Company name",auth:/I declare that I am authorised/,confirm:/I confirm that these details/,validate:"Check my information",preview:"Preview my personalised declaration (in French)",report:"Declaration preview (French)",annex:"Annex",annexTitle:"Annex preview (French)",languageNote:/preview and PDFs.*French/i},
-  {lang:"fr",fill:"Remplir avec une entreprise fictive",org:"Raison sociale",auth:/Je déclare être habilité/,confirm:/Je confirme que ces renseignements/,validate:"Contrôler mes renseignements",preview:"Voir ma déclaration personnalisée",report:"Aperçu de la déclaration",annex:"Annexe",annexTitle:"Aperçu de l’annexe"},
+  {lang:"de",doc:"en",warning:"INVALID SAMPLE",heading:"AI TRANSPARENCY DECLARATION",fill:"Mit einem fiktiven Unternehmen ausfüllen",org:"Name des Unternehmens",auth:/Ich erkläre, dass ich befugt bin/,confirm:/Ich bestätige, dass diese Angaben/,validate:"Meine Angaben prüfen",preview:"Vorschau meiner personalisierten Erklärung",report:"Vorschau der Erklärung",annex:"Anhang",annexTitle:"Vorschau des Anhangs"},
+  {lang:"en",doc:"de",warning:"UNGÜLTIGES MUSTER",heading:"KI-TRANSPARENZERKLÄRUNG",fill:"Fill with a fictitious company",org:"Company name",auth:/I declare that I am authorised/,confirm:/I confirm that these details/,validate:"Check my information",preview:"Preview my personalised declaration",report:"Declaration preview",annex:"Annex",annexTitle:"Annex preview"},
+  {lang:"fr",doc:"fr",warning:"EXEMPLE NON VALABLE",heading:"DÉCLARATION DE TRANSPARENCE IA",fill:"Remplir avec une entreprise fictive",org:"Raison sociale",auth:/Je déclare être habilité/,confirm:/Je confirme que ces renseignements/,validate:"Contrôler mes renseignements",preview:"Voir ma déclaration personnalisée",report:"Aperçu de la déclaration",annex:"Annexe",annexTitle:"Aperçu de l’annexe"},
  ];
  const preparation=journey.locator("#prepare-declaration");
  for(const c of previewCases){
    await journey.locator("#diagnostic-language").selectOption(c.lang);
    assert.equal(await preparation.getAttribute("lang"),c.lang);
-   if(c.languageNote)await preparation.getByRole("note").filter({hasText:c.languageNote}).waitFor();
+   const documentLanguage=preparation.locator("#document-language");
+   await documentLanguage.selectOption(c.doc);
    await preparation.getByRole("button",{name:c.fill,exact:true}).click();
    const companyInput=preparation.getByLabel(c.org,{exact:true});
    assert.equal(await companyInput.inputValue(),initial);
@@ -156,25 +157,32 @@ try{
    await validate.click();
    await preparation.getByRole("button",{name:c.preview,exact:true}).click();
    const report=journey.frameLocator(`iframe[title="${c.report}"]`);
-   await report.getByText("EXEMPLE NON VALABLE",{exact:true}).first().waitFor();
-   assert.equal(await report.locator("html").getAttribute("lang"),"fr");
+   await report.getByText(c.warning,{exact:true}).first().waitFor();
+   assert.equal(await report.locator("html").getAttribute("lang"),c.doc);
+   assert.equal(await report.locator("h1").innerText(),c.heading);
    assert.ok(await report.getByText(initial,{exact:true}).first().isVisible());
    assert.equal(await report.getByText(sampleIdentity.declarant,{exact:false}).count(),0,"Nom absent du document principal : "+c.lang);
    assert.equal(await report.locator("img.demo-qr").count(),0,"Pas de QR actif dans l’aperçu : "+c.lang);
    await preparation.getByRole("button",{name:c.annex,exact:true}).click();
    const annex=journey.frameLocator(`iframe[title="${c.annexTitle}"]`);
-   await annex.getByText("EXEMPLE NON VALABLE",{exact:false}).first().waitFor();
-   assert.equal(await annex.locator("html").getAttribute("lang"),"fr");
+   await annex.getByText(c.warning,{exact:false}).first().waitFor();
+   assert.equal(await annex.locator("html").getAttribute("lang"),c.doc);
    assert.ok(await annex.getByText(sampleIdentity.declarant,{exact:true}).isVisible(),"Nom présent dans l’annexe privée : "+c.lang);
+   const alternateUi=c.lang==="fr"?"en":"fr";
+   await journey.locator("#diagnostic-language").selectOption(alternateUi);
+   assert.equal(await preparation.locator("#document-language").inputValue(),c.doc);
+   assert.equal(await journey.frameLocator("#prepare-declaration iframe").locator("html").getAttribute("lang"),c.doc);
+   await journey.locator("#diagnostic-language").selectOption(c.lang);
    const buttonNames={de:"Beispielregister herunterladen (CSV)",en:"Download the sample register (CSV)",fr:"Télécharger le registre fictif (CSV)"};
    const downloadPromise=journey.waitForEvent("download");
    await preparation.getByRole("button",{name:buttonNames[c.lang],exact:true}).click();
    const download=await downloadPromise;
-   assert.match(download.suggestedFilename(),new RegExp("^AD-DEMO-[A-Z0-9]+-registry-"+c.lang+"\\.csv$"));
+   assert.match(download.suggestedFilename(),new RegExp("^AD-DEMO-[A-Z0-9]+-registry-"+c.doc+"\\.csv$"));
    const csv=await readFile(await download.path(),"utf8");
    assert.equal(csv.charCodeAt(0),0xFEFF);
    const reportRef=download.suggestedFilename().split("-registry-")[0];
    assert.ok(csv.includes(reportRef));
+   assert.ok(csv.includes(c.warning));
    assert.ok(await annex.getByText(reportRef,{exact:false}).first().isVisible());
    assert.ok(csv.includes('"T50-1"'));
    assert.ok(!csv.includes(sampleIdentity.declarant));
@@ -182,9 +190,9 @@ try{
    const htmlDownloadPromise=journey.waitForEvent("download");
    await preparation.getByRole("button",{name:htmlButton[c.lang],exact:true}).click();
    const htmlDownload=await htmlDownloadPromise;
-   assert.equal(htmlDownload.suggestedFilename(),reportRef+"-transparency-"+c.lang+".html");
+   assert.equal(htmlDownload.suggestedFilename(),reportRef+"-transparency-"+c.doc+".html");
    const file=await readFile(await htmlDownload.path(),"utf8");
-   assert.ok(file.includes('<html lang="'+c.lang+'"'));
+   assert.ok(file.includes('<html lang="'+c.doc+'"'));
    assert.ok(file.includes(reportRef));
    assert.ok(!file.includes(sampleIdentity.declarant) && !file.includes(sampleIdentity.organization));
    const exported=await browser.newPage({viewport:{width:390,height:844}});
@@ -197,10 +205,16 @@ try{
    }finally{await exported.close();}
 
    await journey.screenshot({path:dir+"/preparation-"+c.lang+"-mobile.png",fullPage:true,animations:"disabled"});
+   await documentLanguage.selectOption(c.doc==="fr"?"en":"fr");
+   assert.equal(await preparation.locator("iframe").count(),0,"La langue des fichiers invalide l’ancien rendu");
+   assert.equal(await companyInput.inputValue(),initial);
+   const rebuild=preparation.getByRole("button",{name:c.preview,exact:true});
+   await rebuild.click();
+   assert.equal(await report.locator("html").getAttribute("lang"),c.doc==="fr"?"en":"fr");
    await companyInput.fill("Atelier Test (fictif)");
    assert.equal(await preparation.locator("iframe").count(),0,"Un changement annule l’ancien aperçu : "+c.lang);
    assert.ok(await validate.isDisabled(),"Une nouvelle confirmation est obligatoire : "+c.lang);
-   console.log("Préparation et aperçu fictif FR via interface "+c.lang+" : OK");
+   console.log("Préparation et dossier fictif "+c.doc+" via interface "+c.lang+" : OK");
  }
  assert.deepEqual(submissions,[],"La préparation et l’aperçu ne doivent pas envoyer de POST");
  assert.deepEqual(journeyErrors,[],"Aucune erreur JavaScript dans le parcours");

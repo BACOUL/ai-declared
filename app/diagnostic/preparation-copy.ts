@@ -2,8 +2,8 @@ import type {Locale} from "../_lib/intake-locales.mjs";
 import {documentCopyLabel} from "../_lib/document-copy.mjs";
 // Draft presentation translations. Never used for validation or legal decisions.
 const copy:Record<string,{en:string;de:string}>={
-  "Télécharger le registre émis en test (CSV, français)": {en:"Download the test-issued register (CSV, French)",de:"Im Test erstelltes Register herunterladen (CSV, Französisch)"},
-  "Télécharger la page émise en test (HTML, français)": {en:"Download the test-issued page (HTML, French)",de:"Im Test erstellte Seite herunterladen (HTML, Französisch)"},
+  "Télécharger le registre émis en test (CSV)": {en:"Download the test-issued register (CSV)",de:"Im Test erstelltes Register herunterladen (CSV)"},
+  "Télécharger la page émise en test (HTML)": {en:"Download the test-issued page (HTML)",de:"Im Test erstellte Seite herunterladen (HTML)"},
   "Télécharger la page de transparence fictive (HTML)": {en:"Download the sample transparency page (HTML)",de:"Beispiel-Transparenzseite herunterladen (HTML)"},
   "Export de la page de transparence indisponible.": {en:"Transparency page export unavailable.",de:"Export der Transparenzseite nicht verfügbar."},
   "Télécharger le registre fictif (CSV)": {en:"Download the sample register (CSV)",de:"Beispielregister herunterladen (CSV)"},
@@ -91,8 +91,8 @@ const copy:Record<string,{en:string;de:string}>={
     "de": "Vorschau wird erstellt…"
   },
   "Voir ma déclaration personnalisée": {
-    "en": "Preview my personalised declaration (in French)",
-    "de": "Vorschau meiner personalisierten Erklärung (auf Französisch)"
+    "en": "Preview my personalised declaration",
+    "de": "Vorschau meiner personalisierten Erklärung"
   },
   "Aperçu de votre dossier": {
     "en": "Dossier preview",
@@ -111,16 +111,16 @@ const copy:Record<string,{en:string;de:string}>={
     "de": "Anhang"
   },
   "Aperçu de la déclaration": {
-    "en": "Declaration preview (French)",
-    "de": "Vorschau der Erklärung (Französisch)"
+    "en": "Declaration preview",
+    "de": "Vorschau der Erklärung"
   },
   "Aperçu de l’annexe": {
-    "en": "Annex preview (French)",
-    "de": "Vorschau des Anhangs (Französisch)"
+    "en": "Annex preview",
+    "de": "Vorschau des Anhangs"
   },
   "Imprimer / enregistrer en PDF": {
-    "en": "Print / save French PDF",
-    "de": "Französisches PDF drucken / speichern"
+    "en": "Print / save as PDF",
+    "de": "Drucken / als PDF speichern"
   },
   "Aperçu produit dans votre navigateur, sans signature ni QR actif. L’enregistrement PDF utilise la fonction d’impression de votre appareil. La délivrance automatique reste à connecter.": {
     "en": "Preview generated in your browser, without signature or active QR. Saving uses your device's print function. Automatic issuance is not connected yet.",
@@ -131,20 +131,20 @@ const copy:Record<string,{en:string;de:string}>={
     "de": "Wird erstellt…"
   },
   "Générer les PDF fictifs (local uniquement)": {
-    "en": "Generate fictitious French PDFs (local only)",
-    "de": "Fiktive französische PDFs erstellen (nur lokal)"
+    "en": "Generate fictitious PDFs (local only)",
+    "de": "Fiktive PDFs erstellen (nur lokal)"
   },
   "exemple non valable": {
     "en": "invalid sample",
     "de": "ungültiges Muster"
   },
   "Télécharger la déclaration PDF": {
-    "en": "Download French declaration PDF",
-    "de": "Französische PDF-Erklärung herunterladen"
+    "en": "Download declaration PDF",
+    "de": "PDF-Erklärung herunterladen"
   },
   "Télécharger l’annexe privée": {
-    "en": "Download French private annex",
-    "de": "Französischen privaten Anhang herunterladen"
+    "en": "Download private annex",
+    "de": "Vertraulichen Anhang herunterladen"
   },
   "Vérifier le document": {
     "en": "Verify the document (French)",
@@ -266,9 +266,10 @@ const copy:Record<string,{en:string;de:string}>={
     "en": "Basis for declared role (e.g. contract or internal use)",
     "de": "Begründung der angegebenen Rolle (z. B. Vertrag oder interne Nutzung)"
   },
-  "L’aperçu et les PDF restent en français. Aucune traduction automatique de vos données saisies.": {
-    "en": "Preview and PDFs remain in French. Your entered data is not automatically translated.",
-    "de": "Vorschau und PDFs bleiben auf Französisch. Ihre eingegebenen Daten werden nicht automatisch übersetzt."
+  "Langue des documents": {en:"Document language",de:"Dokumentsprache"},
+  "Cette langue s’applique aux quatre fichiers. Vos saisies restent dans leur langue d’origine.": {
+    en:"This language applies to all four files. The information you enter stays in its original language.",
+    de:"Diese Sprache gilt für alle vier Dateien. Ihre Eingaben bleiben in der Originalsprache."
   }
 };
 export function preparationText(text:string,locale:Locale):string{if(locale==="fr"||!text)return text;return (Object.hasOwn(copy,text)?copy[text][locale]:documentCopyLabel(text,locale))??(locale==="en"?"Check the information entered.":"Prüfen Sie die eingegebenen Angaben.");}
