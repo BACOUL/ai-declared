@@ -107,3 +107,36 @@ test("register preserves separators and quotes but neutralizes table formula cel
   assert.ok(csv.includes(`"'${prefix} valeur; ""exemple""";"'${prefix}ref"`));
  }
 });
+
+test("fictitious transparency HTML uses only the allowed projection with no private input",async()=>{
+ const {buildDemoTransparencyHtml}=await import("../app/_lib/transparency-export.mjs");
+ const d=buildDraft(args);
+ const input={assessment:d.assessment,documentId:args.documentId};
+ for(const [locale,warning,shown,hidden] of [
+  ["fr","NE PAS PUBLIER","Vous échangez","Ce texte a été généré"],
+  ["en","DO NOT PUBLISH","You are interacting","This text has been generated"],
+  ["de","NICHT VERÖFFENTLICHEN","Sie interagieren","Dieser Text wurde"],
+ ]){
+   const html=buildDemoTransparencyHtml({...input,locale,identity:args,answers:args.answers});
+   assert.ok(html.includes('<html lang="'+locale+'"'));
+   assert.ok(html.includes(warning));
+   assert.ok(html.includes(args.documentId));
+   assert.ok(html.includes(shown));
+   assert.ok(!html.includes(hidden));
+   assert.ok(!html.includes(args.declarant) && !html.includes(args.organization) && !html.includes("DEMO-CAPTURE-01"));
+   assert.match(html,/default-src 'none'/);
+   assert.doesNotMatch(html,/<script|<iframe|<form|<img|javascript:/i);
+   assert.ok(html.includes("https://eur-lex.europa.eu/legal-content/"+locale.toUpperCase()+"/"));
+ }
+ assert.throws(()=>buildDemoTransparencyHtml({...input,documentId:"AD-REAL-01",locale:"fr"}));
+ assert.throws(()=>buildDemoTransparencyHtml({...input,locale:"es"}));
+ assert.throws(()=>buildDemoTransparencyHtml({...input,assessment:{...d.assessment,orientation:{kind:"review"}},locale:"fr"}));
+});
+
+test("transparency HTML suppresses a notice when the associated rule is not applicable",async()=>{
+ const {buildDemoTransparencyHtml}=await import("../app/_lib/transparency-export.mjs");
+ const d=buildDraft({...args,answers:{...args.answers,obvious:"yes"},declaredMeasures:{}});
+ const html=buildDemoTransparencyHtml({assessment:d.assessment,documentId:args.documentId,locale:"fr"});
+ assert.doesNotMatch(html,/Vous échangez avec un assistant/);
+ assert.match(html,/ne dispense pas/);
+});

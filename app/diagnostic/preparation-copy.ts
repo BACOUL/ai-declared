@@ -2,6 +2,8 @@ import type {Locale} from "../_lib/intake-locales.mjs";
 import {documentCopyLabel} from "../_lib/document-copy.mjs";
 // Draft presentation translations. Never used for validation or legal decisions.
 const copy:Record<string,{en:string;de:string}>={
+  "Télécharger la page de transparence fictive (HTML)": {en:"Download the sample transparency page (HTML)",de:"Beispiel-Transparenzseite herunterladen (HTML)"},
+  "Export de la page de transparence indisponible.": {en:"Transparency page export unavailable.",de:"Export der Transparenzseite nicht verfügbar."},
   "Télécharger le registre fictif (CSV)": {en:"Download the sample register (CSV)",de:"Beispielregister herunterladen (CSV)"},
   "Le registre est un document de travail privé. Cet exemple ne constitue pas un justificatif.": {en:"The register is a private working document. This sample is not evidence.",de:"Das Register ist ein privates Arbeitsdokument. Dieses Muster ist kein Nachweis."},
   "Export du registre indisponible.": {en:"Register export unavailable.",de:"Registerexport nicht verfügbar."},

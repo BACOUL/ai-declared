@@ -159,6 +159,24 @@ try{
    assert.ok(await annex.getByText(reportRef,{exact:false}).first().isVisible());
    assert.ok(csv.includes('"T50-1"'));
    assert.ok(!csv.includes(sampleIdentity.declarant));
+   const htmlButton={de:"Beispiel-Transparenzseite herunterladen (HTML)",en:"Download the sample transparency page (HTML)",fr:"Télécharger la page de transparence fictive (HTML)"};
+   const htmlDownloadPromise=journey.waitForEvent("download");
+   await preparation.getByRole("button",{name:htmlButton[c.lang],exact:true}).click();
+   const htmlDownload=await htmlDownloadPromise;
+   assert.equal(htmlDownload.suggestedFilename(),reportRef+"-transparency-"+c.lang+".html");
+   const file=await readFile(await htmlDownload.path(),"utf8");
+   assert.ok(file.includes('<html lang="'+c.lang+'"'));
+   assert.ok(file.includes(reportRef));
+   assert.ok(!file.includes(sampleIdentity.declarant) && !file.includes(sampleIdentity.organization));
+   const exported=await browser.newPage({viewport:{width:390,height:844}});
+   try{
+    await exported.setContent(file);
+    await exported.locator("main h1").waitFor();
+    assert.equal(await exported.locator("li").count(),1);
+    assert.equal(await exported.locator("script,iframe,form,img").count(),0);
+    assert.ok(await exported.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+   }finally{await exported.close();}
+
    await journey.screenshot({path:dir+"/preparation-"+c.lang+"-mobile.png",fullPage:true,animations:"disabled"});
    await companyInput.fill("Atelier Test (fictif)");
    assert.equal(await preparation.locator("iframe").count(),0,"Un changement annule l’ancien aperçu : "+c.lang);
