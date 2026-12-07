@@ -46,6 +46,11 @@ await run("dev",async()=>{
  const pdf=Buffer.from(out.pdf,"base64"),annex=Buffer.from(out.annex,"base64");
  assert.ok(pdf.length>10000);assert.ok(annex.length>10000);
  assert.equal(annex.subarray(0,5).toString(),"%PDF-");
+ const csv=Buffer.from(out.registryCsv,"base64").toString("utf8"),html=Buffer.from(out.transparencyHtml,"base64").toString("utf8");
+ assert.ok(csv.includes(out.documentId));assert.ok(html.includes(out.documentId));
+ assert.match(csv,/EXEMPLE NON VALABLE/);assert.match(html,/NE PAS PUBLIER/);
+ assert.ok(!csv.includes(out.token)&&!html.includes(out.token));
+ assert.ok(!csv.includes(identity.declarant)&&!html.includes(identity.declarant));
  const publicQr=new URL(out.qrUrl);assert.equal(publicQr.origin,origin);assert.equal(publicQr.pathname,"/verify");assert.equal(publicQr.searchParams.get("id"),out.documentId);assert.equal(publicQr.searchParams.size,1);
  const guide=await fetch(publicQr);assert.equal(guide.status,200);assert.match(await guide.text(),/Le QR code ne prouve pas/);
  const qr=new URL(out.verificationUrl);
@@ -55,8 +60,8 @@ await run("dev",async()=>{
  const rec=await v.json();
  assert.equal(rec.documentId,out.documentId);
  assert.equal(rec.sha256,digestPdf(pdf));
- assert.equal(rec.status,"demo");assert.ok(!("declarant" in rec));assert.ok(!("pdf" in rec));assert.ok(!("annex" in rec));
+ assert.equal(rec.status,"demo");assert.ok(!("declarant" in rec));assert.ok(!("pdf" in rec));assert.ok(!("annex" in rec));assert.ok(!("registryCsv" in rec));assert.ok(!("transparencyHtml" in rec));
  assert.equal((await fetch(origin+"/api/verification?ref="+"a".repeat(48))).status,404);
  assert.equal((await fetch(origin+"/api/verification?ref=../")).status,404);
- console.log("Délivrance HTTP locale, PDF/annexe, référence, SHA-256 et confidentialité : OK");
+ console.log("Délivrance HTTP locale, PDF/annexe/CSV/HTML, référence, SHA-256 et confidentialité : OK");
 });

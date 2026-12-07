@@ -47,3 +47,39 @@ test("annex failure and storage failure never return documents",async()=>{
 test("invalid answers are rejected before QR creation",async()=>{
  const {adapters,calls}=setup();await assert.rejects(issueDemo({...input,answers:{}},adapters));assert.deepEqual(calls,[]);
 });
+
+test("one issuance returns four files for the exact same fictitious snapshot",async()=>{
+ const {adapters,records}=setup();const pending=structuredClone(input);
+ const annexInputs=[];
+ const r=await issueDemo(pending,{...adapters,
+   makeQr:async url=>{
+    pending.answers.scope="no";
+    pending.identity.declarant="MODIFIED AFTER SNAPSHOT";
+    pending.declaredMeasures["T50-1"].description="MODIFIED AFTER SNAPSHOT";
+    return adapters.makeQr(url);
+   },
+   render:async args=>{
+    assert.ok(!args.html.includes("MODIFIED AFTER SNAPSHOT"));
+    assert.match(args.html,/AD-DEMO-[A-Z0-9]+/);
+    annexInputs.push(args.html);
+    return adapters.render(args);
+   }
+ });
+ const csv=Buffer.from(r.registryCsv,"base64").toString("utf8");
+ const html=Buffer.from(r.transparencyHtml,"base64").toString("utf8");
+ for(const data of [...annexInputs,csv,html]){
+  assert.ok(data.includes(r.documentId));
+  assert.ok(data.includes("2026-11-29"));
+  assert.ok(!data.includes("MODIFIED AFTER SNAPSHOT"));
+ }
+ assert.match(csv,/EXEMPLE NON VALABLE/);
+ assert.match(html,/NE PAS PUBLIER/);
+ assert.match(csv,/DEMO-CAPTURE-01/);
+ assert.ok(!html.includes("DEMO-CAPTURE-01"));
+ for(const exported of [csv,html]){
+  assert.ok(!exported.includes(r.token));
+  assert.ok(!exported.includes(input.identity.declarant));
+ }
+ assert.equal(records.length,1);
+ for(const key of ["pdf","annex","registryCsv","transparencyHtml"])assert.ok(!Object.hasOwn(records[0],key));
+});
