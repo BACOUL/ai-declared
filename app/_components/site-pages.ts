@@ -1,5 +1,4 @@
 // Pages françaises de travail. Ne pas publier avant validation des mentions et de la recette.
-import {DECLARATION_PRICE_LABEL} from "../_lib/offer";
 export const pages={
   "product": {
     "label": "La déclaration",
@@ -147,20 +146,12 @@ export const pages={
   },
   "pricing": {
     "label": "Offre et disponibilité",
-    "title": "Une offre documentaire, un diagnostic gratuit",
-    "intro": "Le diagnostic est librement accessible dans la prévisualisation. La déclaration personnalisée sera proposée après validation réglementaire et technique.",
+    "title": "Diagnostic gratuit, Essential et Professional",
+    "intro": "Commencez par le diagnostic. Essential est prévu pour obtenir un dossier ponctuel ; Professional est prévu pour le suivi dans le temps.",
     "sections": [
       [
-        "Diagnostic",
-        "Orientation initiale selon les réponses, obligations à examiner et sources. Aucun compte ni paiement nécessaire dans la version actuelle."
-      ],
-      [
-        "Déclaration de transparence IA",
-        `Tarif de lancement prévu : ${DECLARATION_PRICE_LABEL} par système IA. Déclaration PDF principale, annexe opérationnelle et QR documentaire. Aucun achat possible pour le moment ; facturation et TVA à valider.`
-      ],
-      [
         "Disponibilité",
-        "Aucun achat, pack, abonnement ou encaissement n’est ouvert. Le parcours de délivrance reste en démonstration locale."
+        "Aucun achat, abonnement ou encaissement n’est ouvert. La facturation et la TVA doivent être validées avant les ventes."
       ]
     ],
     "links": [

@@ -26,6 +26,14 @@ try{
    assert.ok(dimensions.scroll<=dimensions.width+2,`Débordement ${width}px ${path}: ${JSON.stringify(dimensions)}`);
    assert.equal(await page.locator("main").count(),1,`main unique ${path}`);
    assert.equal(await page.locator("h1").count(),1,`h1 unique ${path}`);
+   if(path==="/fr/pricing"){
+    assert.equal(await page.locator("[data-plan]").count(),3);
+    const pro=page.locator('[data-plan="professional"]');
+    assert.match(await pro.innerText(),/19,90.*par mois/);
+    assert.match(await pro.innerText(),/Tarif proposé, à valider/);
+    assert.equal(await pro.locator("button,a,form").count(),0);
+    assert.match(await page.locator('[data-plan="essential"]').innerText(),/89 € HT.*achat unique/);
+   }
   }
   await page.goto(origin+"/verify?id=AD-DEMO-TEST-1");
   assert.ok(await page.getByText("AD-DEMO-TEST-1",{exact:true}).isVisible());
@@ -100,6 +108,14 @@ try{
    assert.ok(await journey.getByRole("button",{name:lang==="en"?/Prepare my declaration/:/Meine Erklärung vorbereiten/}).isVisible());
    assert.match(await journey.locator('[aria-labelledby="offer-title"]').innerText(),price);
    assert.ok(await journey.locator('[aria-labelledby="offer-title"] [role="note"]').isVisible());
+   const comparison=journey.getByText(lang==="en"?"Compare plans":"Angebote vergleichen",{exact:true});
+   await comparison.click();
+   const pro=journey.locator('[data-plan="professional"]');
+   assert.ok(await pro.isVisible());
+   assert.match(await pro.innerText(),/19[,.]90/);
+   assert.match(await pro.innerText(),lang==="en"?/Subscription not available/:/Abonnement nicht verfügbar/);
+   assert.equal(await pro.locator("button,a,form").count(),0);
+   await comparison.click();
    await journey.getByText(summary,{exact:true}).click();
    assert.ok(await journey.locator("main details dl dt").count()>0);
    await journey.getByText(summary,{exact:true}).click();
@@ -108,6 +124,9 @@ try{
    await journey.screenshot({path:dir+"/diagnostic-"+lang+"-mobile.png",fullPage:true,animations:"disabled"});
  }
  await journey.locator("#diagnostic-language").selectOption("fr");
+ const compareFr=journey.getByText("Comparer les formules",{exact:true});await compareFr.click();
+ assert.match(await journey.locator('[data-plan="professional"]').innerText(),/Abonnement non disponible/);
+ await compareFr.click();
  const offer=journey.getByRole("button",{name:/Préparer ma déclaration — 89 € HT/});await offer.waitFor();await offer.click();
  await journey.locator("#diagnostic-language").selectOption("en");
  await journey.getByRole("button",{name:"Fill with a fictitious company"}).click();
