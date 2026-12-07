@@ -1,0 +1,29 @@
+name: AI-Declared — compilation du site
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: node scripts/check-public-specimens.mjs
+      - name: Tester le questionnaire et les trois catalogues
+        run: node --test tests/intake.test.mjs tests/regulatory.test.mjs
+      - run: npm run build
+      - name: Installer les outils PDF pour la recette HTTP
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qrencode poppler-utils
+      - name: Recette HTTP de délivrance et verrouillage production
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          node scripts/check-local-http.mjs

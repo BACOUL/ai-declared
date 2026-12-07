@@ -1,0 +1,34 @@
+name: AI-Declared — recette navigateur
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Installer Playwright dans un répertoire isolé
+        run: npm install --prefix "$RUNNER_TEMP/ad-browser" --no-audit --no-fund --save-exact playwright@1.58.2
+      - name: Recette Chrome mobile, tablette et ordinateur
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          export AD_BROWSER_MODULE="$RUNNER_TEMP/ad-browser/node_modules/playwright"
+          node scripts/check-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-declared-browser
+          path: artifacts/browser/
+          retention-days: 7
