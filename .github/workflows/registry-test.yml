@@ -50,3 +50,10 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f db/001_registry.sql -f db/002_test_checkout.sql -f db/003_demo_registry.sql
       - name: Vérifier intégrité, idempotence, révocation, confidentialité
         run: psql -v ON_ERROR_STOP=1 -f db/test_registry.sql -f db/test_checkout.sql -f db/test_demo_registry.sql
+      - name: Vérifier la séparation du registre privé Professional
+        run: |
+          createdb ad_professional_test
+          psql --dbname=ad_professional_test -v ON_ERROR_STOP=1 \
+            -f db/professional/test_bootstrap.sql \
+            -f db/professional/001_private_read_model.sql \
+            -f db/professional/test_private_read_model.sql
