@@ -2,6 +2,10 @@ import type {Locale} from "../_lib/intake-locales.mjs";
 import {documentCopyLabel} from "../_lib/document-copy.mjs";
 // Draft presentation translations. Never used for validation or legal decisions.
 const copy:Record<string,{en:string;de:string}>={
+  "Télécharger le registre fictif (CSV)": {en:"Download the sample register (CSV)",de:"Beispielregister herunterladen (CSV)"},
+  "Le registre est un document de travail privé. Cet exemple ne constitue pas un justificatif.": {en:"The register is a private working document. This sample is not evidence.",de:"Das Register ist ein privates Arbeitsdokument. Dieses Muster ist kein Nachweis."},
+  "Export du registre indisponible.": {en:"Register export unavailable.",de:"Registerexport nicht verfügbar."},
+
   "Les mesures ne peuvent être renseignées pour préparer un dossier tant que les obligations ne sont pas suffisamment déterminées.": {
     "en": "Measures cannot be entered until the applicable obligations have been sufficiently established.",
     "de": "Maßnahmen können erst erfasst werden, wenn die anwendbaren Pflichten ausreichend geklärt sind."

@@ -147,6 +147,18 @@ try{
    await annex.getByText("EXEMPLE NON VALABLE",{exact:false}).first().waitFor();
    assert.equal(await annex.locator("html").getAttribute("lang"),"fr");
    assert.ok(await annex.getByText(sampleIdentity.declarant,{exact:true}).isVisible(),"Nom présent dans l’annexe privée : "+c.lang);
+   const buttonNames={de:"Beispielregister herunterladen (CSV)",en:"Download the sample register (CSV)",fr:"Télécharger le registre fictif (CSV)"};
+   const downloadPromise=journey.waitForEvent("download");
+   await preparation.getByRole("button",{name:buttonNames[c.lang],exact:true}).click();
+   const download=await downloadPromise;
+   assert.match(download.suggestedFilename(),new RegExp("^AD-DEMO-[A-Z0-9]+-registry-"+c.lang+"\\.csv$"));
+   const csv=await readFile(await download.path(),"utf8");
+   assert.equal(csv.charCodeAt(0),0xFEFF);
+   const reportRef=download.suggestedFilename().split("-registry-")[0];
+   assert.ok(csv.includes(reportRef));
+   assert.ok(await annex.getByText(reportRef,{exact:false}).first().isVisible());
+   assert.ok(csv.includes('"T50-1"'));
+   assert.ok(!csv.includes(sampleIdentity.declarant));
    await journey.screenshot({path:dir+"/preparation-"+c.lang+"-mobile.png",fullPage:true,animations:"disabled"});
    await companyInput.fill("Atelier Test (fictif)");
    assert.equal(await preparation.locator("iframe").count(),0,"Un changement annule l’ancien aperçu : "+c.lang);

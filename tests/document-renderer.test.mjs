@@ -72,3 +72,38 @@ test("document view projects localized rows without changing decisions or declar
  assert.deepEqual({...measures},snapshot);
  assert.throws(()=>projectDocumentView({assessment,answers,measures,locale:"es"}),/Unsupported document locale/);
 });
+
+test("fictitious register shares the dossier reference, decisions and measures in all languages",async()=>{
+ const {buildDemoRegistryCsv}=await import("../app/_lib/registry-export.mjs");
+ const d=buildDraft(args);
+ const input={assessment:d.assessment,answers:args.answers,declaredMeasures:args.declaredMeasures,documentId:args.documentId};
+ for(const [locale,warning,heading] of [["fr","EXEMPLE NON VALABLE","Référence du dossier"],["en","INVALID SAMPLE","Report reference"],["de","UNGÜLTIGES MUSTER","Dokumentreferenz"]]){
+  const csv=buildDemoRegistryCsv({...input,locale});
+  assert.equal(csv.charCodeAt(0),0xFEFF);
+  const rows=csv.trim().split("\r\n");
+  assert.ok(rows[0].includes(heading));
+  const eligible=d.assessment.rows.filter(r=>["applicable","transition"].includes(r.status));
+  assert.equal(rows.length,eligible.length+1);
+  eligible.forEach((r,i)=>{
+   assert.ok(rows[i+1].startsWith(`"${warning}";"${args.documentId}";"${d.assessment.evaluationDate}";"${d.assessment.version}";"${r.id}"`));
+   if(r.due)assert.ok(rows[i+1].includes(r.due));
+  });
+  assert.ok(csv.includes("DEMO-CAPTURE-01"));
+  assert.ok(!csv.includes(args.declarant));
+  assert.ok(!csv.includes(args.companyId));
+ }
+ assert.throws(()=>buildDemoRegistryCsv({...input,documentId:"AD-REAL-01",locale:"fr"}));
+ assert.throws(()=>buildDemoRegistryCsv({...input,locale:"it"}));
+ assert.throws(()=>buildDemoRegistryCsv({...input,assessment:{...d.assessment,orientation:{kind:"review"}},locale:"fr"}));
+});
+
+test("register preserves separators and quotes but neutralizes table formula cells",async()=>{
+ const {buildDemoRegistryCsv}=await import("../app/_lib/registry-export.mjs");
+ const d=buildDraft(args);
+ for(const prefix of ["=", "+", "-", "@", "＝"]){
+  const cell=prefix+' valeur; "exemple"';
+  const csv=buildDemoRegistryCsv({assessment:d.assessment,answers:args.answers,documentId:args.documentId,locale:"fr",
+   declaredMeasures:{"T50-1":{status:"planned",description:cell,evidenceRef:prefix+"ref"}}});
+  assert.ok(csv.includes(`"'${prefix} valeur; ""exemple""";"'${prefix}ref"`));
+ }
+});
