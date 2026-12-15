@@ -1,4 +1,4 @@
-# Registre Professional — lot privé en lecture
+# Registre Professional — lecture et ajout de versions en test
 
 Base dédiée à terme. Ne pas appliquer ces fichiers dans la base de démo, de paiement,
 de Certif-Scope ou dans une base de production. Aucune donnée réelle dans les fixtures.
@@ -27,7 +27,9 @@ createdb ad_professional_test
 psql --dbname=ad_professional_test -v ON_ERROR_STOP=1 \
   -f db/professional/test_bootstrap.sql \
   -f db/professional/001_private_read_model.sql \
-  -f db/professional/test_private_read_model.sql
+  -f db/professional/test_private_read_model.sql \
+  -f db/professional/002_append_version.sql \
+  -f db/professional/test_append_version.sql
 ```
 
 Le bootstrap simule les rôles et le sujet de la requête ; il ne valide pas de jeton et
@@ -38,3 +40,19 @@ Auth, ni les vérifications de l'API, des sauvegardes et du stockage avant ouver
 
 Références : [RLS Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security),
 [Politiques PostgreSQL](https://www.postgresql.org/docs/17/ddl-rowsecurity.html).
+
+## Ajout de versions en base jetable
+
+La migration 002 réserve la fonction `append_version` au rôle technique sans connexion
+`ad_version_writer`. Il hérite des lectures de membre et reste soumis aux politiques
+de ligne. Seule la recette simule le sujet. Aucun client ne doit pouvoir choisir le
+sujet ni prendre ce rôle. La fonction s'exécute avec les droits de l'appelant.
+Le rôle technique dispose donc aussi de l'insertion directe sur les colonnes utiles.
+La numérotation séquentielle est garantie par la fonction pour les appels qui passent
+par elle. Ne pas exposer ce rôle ni cette fonction à une API.
+
+Fournir l'organisation, le système, le dernier numéro lu (0 au départ), les versions
+des règles et du questionnaire, la langue et la date. La fonction renvoie le numéro
+créé. Un conflit (40001) impose de relire l'historique avant de décider de réessayer.
+Le contrôle d'accès dépend de la visibilité transactionnelle. Il reste à tester les
+courses entre deux sessions, notamment retrait ou archivage pendant une écriture.
