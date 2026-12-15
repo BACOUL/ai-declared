@@ -58,4 +58,15 @@ jobs:
             -f db/professional/001_private_read_model.sql \
             -f db/professional/test_private_read_model.sql \
             -f db/professional/002_append_version.sql \
+            -f db/professional/test_append_version.sql \
+            -f db/professional/003_lock_version_scope.sql \
+            -f db/professional/test_private_read_model.sql \
             -f db/professional/test_append_version.sql
+      - name: Tester les accès simultanés sur PostgreSQL jetable
+        env:
+          PGDATABASE: ad_professional_test
+        run: |
+          work=$(mktemp -d)
+          npm install --prefix "$work" --ignore-scripts --no-fund --no-audit pg@8.23.1
+          cp db/professional/test_concurrency.mjs "$work/"
+          node "$work/test_concurrency.mjs"

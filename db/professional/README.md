@@ -54,5 +54,31 @@ par elle. Ne pas exposer ce rôle ni cette fonction à une API.
 Fournir l'organisation, le système, le dernier numéro lu (0 au départ), les versions
 des règles et du questionnaire, la langue et la date. La fonction renvoie le numéro
 créé. Un conflit (40001) impose de relire l'historique avant de décider de réessayer.
-Le contrôle d'accès dépend de la visibilité transactionnelle. Il reste à tester les
-courses entre deux sessions, notamment retrait ou archivage pendant une écriture.
+
+## Écritures simultanées en base jetable
+
+Après la recette précédente, sur cette même instance locale jetable uniquement,
+exécuter les commandes suivantes. Le test ajoute des lignes fictives validées par
+COMMIT. Détruire l'instance après la recette.
+
+```sh
+export PGHOST=127.0.0.1 PGDATABASE=ad_professional_test
+psql -v ON_ERROR_STOP=1 -f db/professional/003_lock_version_scope.sql \
+  -f db/professional/test_private_read_model.sql -f db/professional/test_append_version.sql
+work=$(mktemp -d)
+npm install --prefix "$work" --ignore-scripts --no-fund --no-audit pg@8.23.1
+cp db/professional/test_concurrency.mjs "$work/"
+node "$work/test_concurrency.mjs"
+```
+
+La politique d'insertion verrouille en mode partagé l'appartenance puis le système actif
+jusqu'à la fin de la transaction. En lecture validée (READ COMMITTED), une suppression
+ou un archivage déjà engagé fait attendre l'ajout. Si le changement est validé, l'ajout
+échoue (42501). Si l'ajout a pris les verrous en premier, il peut terminer avant le retrait.
+Les droits UPDATE limités à deux colonnes permettent FOR SHARE. Les politiques de ligne
+interdisent toute nouvelle valeur par WITH CHECK (false). Réexaminer ces politiques
+avant d'ajouter un rôle d'édition. Aucun droit nouveau pour le client.
+
+Deux sessions exécutent les opérations. Une troisième vérifie le blocage effectif
+avec pg_blocking_pids avant chaque validation. La recette couvre également le conflit
+40001 sur deux ajouts et contrôle le contenu final de l'historique.
