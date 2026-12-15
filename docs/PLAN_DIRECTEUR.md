@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : recette de restauration du registre privé (section 31). La priorité IA-first et le référencement international sont à intégrer au parcours gratuit en parallèle de la validation de l’étape 05.
+- Dernière livraison : préparation libre FR/EN/DE et métadonnées du diagnostic et de la FAQ (section 32). L’étape 05 reste ouverte. Appliquer les exigences IA-first et de visibilité internationale de la section 32 aux prochains lots.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -227,3 +227,37 @@ d'une sauvegarde et d'une restauration entre bases jetables du même serveur, av
 comparaison des trois versions FR/EN/DE, isolation A/B et reprise des écritures.
 Vérifier la CI du lot. Reste à tester la recréation des rôles sur un serveur vierge.
 Aucune base réelle raccordée.
+
+## 32. Priorité utilisateur — site IA-first et visibilité internationale — 15/12/2026
+
+Décision transversale pour les étapes 04, 05, 10 et 11. Le parcours gratuit doit
+partir du problème du visiteur. Cette amélioration indépendante du stockage privé
+ne débloque ni la commercialisation ni l'indexation.
+
+- Premier lot : aide facultative en FR/EN/DE sur le diagnostic. Détection locale par
+  mots-clés, pistes cumulables et question de repli. Aucun modèle génératif branché.
+  Aucune saisie libre dans les réponses, les documents, les URL ou les journaux.
+  Titres et descriptions distincts pour le diagnostic et la FAQ FR. Liens vers
+  la méthode et le diagnostic. Prévisualisations maintenues en noindex.
+- Suite IA-first : construire un corpus fictif trilingue avec ambiguïtés et négations,
+  évaluer l'extraction d'usages et les erreurs avant tout modèle. Montrer les hypothèses,
+  permettre de corriger chaque proposition et conserver le parcours manuel.
+  Les règles versionnées restent seules responsables de l'orientation. Relier chaque
+  explication à sa source datée. En cas de doute, demander une clarification ou une
+  revue humaine. Aucun transfert externe de texte client ni service payant autorisé.
+- Recherche classique et réponses IA : produire des pages originales par usage avec
+  réponse courte, exemple, périmètre, sources primaires, auteur et date de revue.
+  Vérifier HTML lisible sans script, titres, maillage, données structurées fidèles,
+  URL canonique et hreflang réciproques uniquement pour les traductions publiables.
+  Au lancement autorisé, sitemap limité aux pages publiques et contrôles des robots.
+  Ne jamais indexer les dossiers privés, résultats, comptes et liens de récupération.
+  [Guide Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+- Qualité attendue : tester clavier et lecteur d'écran, WCAG 2.2 AA, affichage de
+  360 à 1440 px. Cibles au 75e percentile par appareil : LCP ≤ 2,5 s, INP ≤ 200 ms,
+  CLS ≤ 0,1. Après ouverture, mesurer par langue les impressions et clics hors marque,
+  les citations observables sur un panel de questions, la complétion et les erreurs.
+  Aucune promesse de classement. Comparer les résultats à une mesure initiale.
+- Restauration du lot 31 réussie sur [PostgreSQL 17](https://github.com/BACOUL/ai-declared/actions/runs/49645488774).
+  Vérifier les tests navigateur du présent lot (métadonnées, trois langues,
+  absence de présélection et de POST, effacement). Prochain lot 05 : vérifier la
+  restauration avec recréation des rôles dans une instance jetable vierge.

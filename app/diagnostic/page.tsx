@@ -6,6 +6,7 @@ import {localizeAssessment} from "../_lib/regulatory-locales.mjs";
 import {diagnosticCopy} from "./diagnostic-copy";
 
 import {evaluate} from "../_lib/regulatory.mjs";
+import Preparation from "./Preparation";
 import MeasuresForm from "./MeasuresForm";
 import DeclarationOffer from "./DeclarationOffer";
 import {canPrepare} from "../_lib/measures.mjs";
@@ -33,6 +34,7 @@ export default function Diagnostic(){
    <div className="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
     <p className="text-xs font-bold uppercase tracking-wider text-[#243E5A]">{t.prototype}</p>
     <p className="mt-3 text-sm text-slate-600">{t.intro}</p>
+    {ready && history.length===1 && <Preparation locale={locale}/>}
     {current ? <form key={current.id} onSubmit={e=>{e.preventDefault();advance();}} className="mt-8">
      <p className="text-sm font-semibold text-[#243E5A]">{t.question} {history.length} · {current.section}</p>
      <h1 ref={heading} tabIndex={-1} className="mt-3 text-2xl font-extrabold text-[#243E5A] outline-none md:text-3xl">{current.label}</h1>

@@ -26,6 +26,11 @@ try{
    assert.ok(dimensions.scroll<=dimensions.width+2,`Débordement ${width}px ${path}: ${JSON.stringify(dimensions)}`);
    assert.equal(await page.locator("main").count(),1,`main unique ${path}`);
    assert.equal(await page.locator("h1").count(),1,`h1 unique ${path}`);
+   if(path==="/fr/diagnostic" || path==="/fr/faq"){
+    assert.match(await page.title(),/AI Act/);
+    assert.match(await page.locator('meta[name="robots"]').first().getAttribute('content')||'',/noindex/);
+    assert.match(await page.locator('meta[name="description"]').first().getAttribute('content')||'',/gratuit/);
+   }
    if(path==="/fr/pricing"){
     assert.equal(await page.locator("[data-plan]").count(),3);
     const pro=page.locator('[data-plan="professional"]');
@@ -77,6 +82,23 @@ try{
  journey.on("pageerror",error=>journeyErrors.push(String(error)));
  journey.on("request",request=>{if(request.method()==="POST")submissions.push(new URL(request.url()).pathname);});
  await journey.goto(origin+"/fr/diagnostic");
+ await journey.locator("details:has(#usage-note) summary").click();
+ for(const [lang,note,count,word] of [
+  ["fr","Chatbot et images",2,"assistant"],["de","Bewerbung",1,"Bewerber"],
+  ["en","unknown",1,"task"],["fr","recrutement",1,"candidats"]
+ ]){
+  await journey.locator("#diagnostic-language").selectOption(lang);
+  await journey.locator("#usage-note").fill(note);
+  await journey.locator("#usage-suggest").click();
+  assert.equal(await journey.locator("#usage-prompts li").count(),count);
+  assert.ok((await journey.locator("#usage-prompts").innerText()).includes(word));
+  assert.equal(await journey.locator('input[type="radio"]:checked').count(),0);
+  await journey.locator("#usage-clear").click();
+  assert.equal(await journey.locator("#usage-note").inputValue(),"");
+  assert.equal(await journey.locator("#usage-prompts li").count(),0);
+ }
+ assert.deepEqual(submissions,[]);
+ await journey.locator("details:has(#usage-note) summary").click();
  const {sampleAnswers,sampleIdentity}=await import("./sample-document.mjs");
  const {nextQuestion,applyAnswer}=await import("../app/_lib/intake.mjs");
  let answers={};
