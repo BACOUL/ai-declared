@@ -82,3 +82,13 @@ avant d'ajouter un rôle d'édition. Aucun droit nouveau pour le client.
 Deux sessions exécutent les opérations. Une troisième vérifie le blocage effectif
 avec pg_blocking_pids avant chaque validation. La recette couvre également le conflit
 40001 sur deux ajouts et contrôle le contenu final de l'historique.
+
+## Restauration en CI
+
+Le workflow du registre clone la base de recette vide après la migration 003 et
+y inscrit trois versions fictives de deux organisations. Les utilitaires du conteneur
+PostgreSQL 17 transmettent l'archive en mémoire vers une base vide du même serveur.
+Le contrôle compare chaque champ des versions dans l'ordre des clés, puis vérifie
+les lectures séparées, les restrictions du compte client et la reprise de numérotation.
+L'ajout de contrôle est annulé. Les rôles du serveur existent déjà. Ce test ne couvre
+ni leur reconstruction sur un serveur vierge ni la sauvegarde des fichiers clients.

@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : contrôle des écritures simultanées en base jetable (section 30). Aucune écriture depuis le site. Suite : tester la restauration locale des versions et des permissions.
+- Dernière livraison : recette de restauration du registre privé (section 31). La priorité IA-first et le référencement international sont à intégrer au parcours gratuit en parallèle de la validation de l’étape 05.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -219,3 +219,11 @@ Articles 4/50, FAQ, amendement et article 111 revus sur sources officielles ; é
 - Étape 05. La [migration 003](../db/professional/003_lock_version_scope.sql) verrouille les deux lignes contrôlées à l'insertion. Les droits de verrouillage du rôle technique restent soumis aux politiques de ligne.
 - PostgreSQL 17.12 local jetable, données fictives. Recettes de lecture et ajout FR/EN/DE réussies avant et après migration. Trois blocages observés entre sessions, puis un conflit de version et deux refus après archivage ou retrait. Une seule version intacte. Deux modifications directes refusées. Tests intégrés au workflow du registre, résultat à vérifier sur ce commit.
 - Suite : sauvegarder puis restaurer les versions fictives dans une seconde base jetable, vérifier l'historique et l'isolation. Auth réelle, hébergement et activation commerciale restent hors périmètre.
+
+## 31. Restauration du registre privé — 15/12/2026
+
+Les sept contrôles du parent b99f4dc ont réussi. Ajout au workflow PostgreSQL 17
+d'une sauvegarde et d'une restauration entre bases jetables du même serveur, avec
+comparaison des trois versions FR/EN/DE, isolation A/B et reprise des écritures.
+Vérifier la CI du lot. Reste à tester la recréation des rôles sur un serveur vierge.
+Aucune base réelle raccordée.

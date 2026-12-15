@@ -62,6 +62,23 @@ jobs:
             -f db/professional/003_lock_version_scope.sql \
             -f db/professional/test_private_read_model.sql \
             -f db/professional/test_append_version.sql
+      - name: Restaurer le registre fictif et vérifier les droits
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          createdb -T ad_professional_test ad_backup_fixture
+          createdb -T template0 ad_restore_test
+          psql -X -v ON_ERROR_STOP=1 -d ad_backup_fixture -f db/professional/test_backup_seed.sql
+          docker exec "$PG_CONTAINER" pg_dump -U ad_test -Fc ad_backup_fixture |
+            docker exec -i "$PG_CONTAINER" pg_restore -U ad_test --single-transaction -d ad_restore_test
+          query='select row_to_json(v) from ad_professional.assessment_versions v order by organization_id,system_id,version_number'
+          for db in ad_backup_fixture ad_restore_test; do
+            psql -XAt -v ON_ERROR_STOP=1 -d "$db" -c "$query" > "$RUNNER_TEMP/$db.jsonl"
+          done
+          diff -u "$RUNNER_TEMP/ad_backup_fixture.jsonl" "$RUNNER_TEMP/ad_restore_test.jsonl"
+          psql -X -v ON_ERROR_STOP=1 -d ad_restore_test -f db/professional/test_restore.sql
       - name: Tester les accès simultanés sur PostgreSQL jetable
         env:
           PGDATABASE: ad_professional_test
