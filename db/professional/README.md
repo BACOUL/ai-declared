@@ -90,5 +90,13 @@ y inscrit trois versions fictives de deux organisations. Les utilitaires du cont
 PostgreSQL 17 transmettent l'archive en mémoire vers une base vide du même serveur.
 Le contrôle compare chaque champ des versions dans l'ordre des clés, puis vérifie
 les lectures séparées, les restrictions du compte client et la reprise de numérotation.
-L'ajout de contrôle est annulé. Les rôles du serveur existent déjà. Ce test ne couvre
-ni leur reconstruction sur un serveur vierge ni la sauvegarde des fichiers clients.
+L'ajout de contrôle est annulé. Les rôles existent déjà sur cette première cible.
+
+Le second essai utilise une instance PostgreSQL 17 vierge de la même image,
+sans réseau externe et avec un répertoire de données en mémoire. Le script
+`test_fresh_restore.sh` recrée uniquement les quatre rôles fictifs attendus,
+compare leurs attributs et droits hérités à la source, puis restaure l'archive
+avec ses permissions. Les deux essais vérifient aussi les restrictions du schéma,
+les politiques de ligne forcées et l'absence de lecture sans identité. Le conteneur
+est supprimé à la sortie. Ces tests excluent les identités réelles, les secrets,
+les fichiers clients et les paramètres d'un hébergeur.

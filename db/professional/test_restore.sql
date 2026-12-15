@@ -1,6 +1,21 @@
 -- Only after restoring the disposable fixture, never on a customer database.
 begin;
+do $
+begin
+ if (select count(*) from pg_class where relnamespace='ad_professional'::regnamespace
+     and relkind='r' and relrowsecurity and relforcerowsecurity) <> 4
+ or has_schema_privilege('anon','ad_professional','USAGE')
+ or has_schema_privilege('service_role','ad_professional','USAGE')
+ or pg_has_role('authenticated','ad_version_writer','MEMBER')
+ then raise exception 'Restored role or policy boundary incorrect'; end if;
+end $;
 set local role authenticated;
+select set_config('request.jwt.claim.sub','',true);
+do $
+begin
+ if exists(select from ad_professional.assessment_versions)
+ then raise exception 'Restored history visible without subject'; end if;
+end $;
 select set_config('request.jwt.claim.sub','b0000000-0000-0000-0000-000000000001',true);
 do $$
 begin

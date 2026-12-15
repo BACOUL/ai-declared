@@ -79,6 +79,11 @@ jobs:
           done
           diff -u "$RUNNER_TEMP/ad_backup_fixture.jsonl" "$RUNNER_TEMP/ad_restore_test.jsonl"
           psql -X -v ON_ERROR_STOP=1 -d ad_restore_test -f db/professional/test_restore.sql
+      - name: Recréer les rôles et restaurer sur une instance vierge
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: bash db/professional/test_fresh_restore.sh
       - name: Tester les accès simultanés sur PostgreSQL jetable
         env:
           PGDATABASE: ad_professional_test
