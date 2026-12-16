@@ -98,6 +98,32 @@ try{
   assert.equal(await journey.locator("#usage-note").inputValue(),"");
   assert.equal(await journey.locator("#usage-prompts li").count(),0);
  }
+ const topics=journey.locator("#usage-topics input");
+ const prompts=journey.locator("#usage-prompts");
+ await journey.locator("#usage-note").fill("Chatbot");
+ await journey.locator("#usage-suggest").click();
+ assert.equal(await topics.count(),3);
+ assert.ok(await topics.nth(0).isChecked());
+ await topics.nth(0).press("Space");
+ assert.match(await prompts.innerText(),/tâche/);
+ await topics.nth(2).check();
+ assert.match(await prompts.innerText(),/candidats/);
+ for(const [lang,word] of [["en","applicants"],["de","Bewerber"],["fr","candidats"]]){
+  await journey.locator("#diagnostic-language").selectOption(lang);
+  assert.match(await prompts.innerText(),new RegExp(word));
+  assert.equal(await topics.nth(0).isChecked(),false);
+  assert.equal(await topics.nth(2).isChecked(),true);
+  assert.equal(await journey.locator('input[type="radio"]:checked').count(),0);
+ }
+ await journey.locator("#usage-suggest").click();
+ assert.ok(await topics.nth(0).isChecked());
+ assert.equal(await topics.nth(2).isChecked(),false);
+ await journey.locator("#usage-note").fill("Images");
+ assert.equal(await topics.count(),0);
+ await journey.locator("#usage-suggest").click();
+ assert.ok(await topics.nth(1).isChecked());
+ await journey.locator("#usage-clear").click();
+ assert.equal(await topics.count(),0);
  assert.deepEqual(submissions,[]);
  await journey.locator("details:has(#usage-note) summary").click();
  const {sampleAnswers,sampleIdentity}=await import("./sample-document.mjs");

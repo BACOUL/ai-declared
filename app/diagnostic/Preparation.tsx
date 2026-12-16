@@ -6,6 +6,8 @@ import type {Locale} from "../_lib/intake-locales.mjs";
 
 const copy = {
  fr: {
+  edit:"Ajustez les thèmes proposés", scope:"Ces choix modifient seulement les questions de préparation. Ils ne changent pas le diagnostic.",
+  topics:["Assistant conversationnel","Création de contenus","Recrutement et emploi"], reset:"Rétablir les suggestions",
   title:"Décrivez votre usage pour préparer le diagnostic",
   hint:"Aide facultative par mots-clés, sur cet appareil. Évitez les noms et les données confidentielles. Aucune réponse ne sera cochée pour vous.",
   example:"Exemple : notre chatbot répond aux clients et génère des images.",
@@ -18,6 +20,8 @@ const copy = {
   ]
  },
  en: {
+  edit:"Adjust the suggested topics", scope:"These choices only change the preparation questions. They do not affect your assessment.",
+  topics:["Conversational assistant","Content creation","Recruitment and employment"], reset:"Restore suggestions",
   title:"Describe your use of AI to prepare for the assessment",
   hint:"Optional keyword matching on this device. Leave out names and confidential information. You choose all answers yourself.",
   example:"Example: our chatbot answers customer questions and generates images.",
@@ -30,6 +34,8 @@ const copy = {
   ]
  },
  de: {
+  edit:"Vorgeschlagene Themen anpassen", scope:"Ihre Auswahl ändert nur die Vorbereitungsfragen. Sie hat keinen Einfluss auf die Bewertung.",
+  topics:["Dialogassistent","Erstellung von Inhalten","Personalgewinnung und Beschäftigung"], reset:"Vorschläge wiederherstellen",
   title:"Beschreiben Sie Ihren KI-Einsatz zur Vorbereitung",
   hint:"Freiwillige Stichwortsuche auf diesem Gerät. Bitte keine Namen oder vertraulichen Angaben eingeben. Sie wählen alle Antworten selbst aus.",
   example:"Beispiel: Unser Chatbot beantwortet Kundenfragen und erstellt Bilder.",
@@ -46,23 +52,35 @@ const copy = {
 export default function Preparation({locale}:{locale:Locale}) {
  const t=copy[locale];
  const [draft,setDraft]=useState("");
- const [shown,setShown]=useState(false);
- const matches=shown?preparationTopics(draft):[];
+ const [matches,setMatches]=useState<number[]|null>(null);
  return <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-[#243E5A]">
   <summary className="cursor-pointer font-semibold leading-6">{t.title}</summary>
   <label className="mt-3 block" htmlFor="usage-note">{t.hint}</label>
   <textarea id="usage-note" aria-label={t.title} rows={3} maxLength={500}
     autoComplete="off" spellCheck={false} placeholder={t.example}
     className="mt-3 block w-full rounded-lg border border-slate-300 bg-white p-3"
-    value={draft} onChange={e=>{setDraft(e.target.value);setShown(false);}} />
+    value={draft} onChange={e=>{setDraft(e.target.value);setMatches(null);}} />
   <div className="mt-3 flex flex-wrap gap-3">
-   <button id="usage-suggest" type="button" disabled={!draft.trim()} onClick={()=>setShown(true)}
-    className="min-h-11 rounded-lg bg-[#243E5A] px-4 font-semibold text-white disabled:opacity-50">{t.action}</button>
-   <button id="usage-clear" type="button" onClick={()=>{setDraft("");setShown(false);}}
+   <button id="usage-suggest" type="button" disabled={!draft.trim()} onClick={()=>setMatches(preparationTopics(draft))}
+    className="min-h-11 rounded-lg bg-[#243E5A] px-4 font-semibold text-white disabled:opacity-50">{matches===null?t.action:t.reset}</button>
+   <button id="usage-clear" type="button" onClick={()=>{setDraft("");setMatches(null);}}
     className="min-h-11 px-2 underline">{t.clear}</button>
   </div>
-  <div id="usage-prompts" aria-live="polite">
-   {shown && <><p className="mt-4 font-bold">{t.heading}</p>
+  {matches!==null && <fieldset id="usage-topics" className="mt-5 min-w-0">
+   <legend className="font-semibold">{t.edit}</legend>
+   <p className="mt-1 text-slate-600">{t.scope}</p>
+   <div className="mt-2 flex flex-wrap gap-2">
+    {t.topics.map((label,i)=><label key={i} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2">
+     <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#243E5A]" checked={matches.includes(i)}
+      onChange={event=>setMatches(event.target.checked
+       ? [...matches,i].sort((a,b)=>a-b)
+       : matches.filter(index=>index!==i))}/>
+     {label}
+    </label>)}
+   </div>
+  </fieldset>}
+  <div id="usage-prompts" aria-live="polite" aria-atomic="true">
+   {matches!==null && <><p className="mt-4 font-bold">{t.heading}</p>
     <ul className="mt-2 list-disc space-y-2 pl-5">
      {(matches.length?matches:[3]).map(i=><li key={i}>{t.questions[i]}</li>)}
     </ul></>}
