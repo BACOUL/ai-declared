@@ -6,6 +6,9 @@ import type {Locale} from "../_lib/intake-locales.mjs";
 
 const copy = {
  fr: {
+  context:"Qui répond dans cet échange ? (facultatif)",
+  unknown:"À préciser", active:"Un assistant IA en service", retired:"Un outil qui n’est plus utilisé", human:"Une personne seule, sans IA",
+  contextHint:"Ce choix ajuste uniquement la suggestion « Assistant conversationnel ». Les autres thèmes restent disponibles.",
   edit:"Ajustez les thèmes proposés", scope:"Ces choix modifient seulement les questions de préparation. Ils ne changent pas le diagnostic.",
   topics:["Assistant conversationnel","Création de contenus","Recrutement et emploi"], reset:"Rétablir les suggestions",
   title:"Décrivez votre usage pour préparer le diagnostic",
@@ -20,6 +23,9 @@ const copy = {
   ]
  },
  en: {
+  context:"Who responds in this exchange? (optional)",
+  unknown:"Not sure", active:"An AI assistant currently in use", retired:"A tool no longer in use", human:"A person working without AI",
+  contextHint:"This choice only adjusts the conversational assistant suggestion. Other topics remain available.",
   edit:"Adjust the suggested topics", scope:"These choices only change the preparation questions. They do not affect your assessment.",
   topics:["Conversational assistant","Content creation","Recruitment and employment"], reset:"Restore suggestions",
   title:"Describe your use of AI to prepare for the assessment",
@@ -34,6 +40,9 @@ const copy = {
   ]
  },
  de: {
+  context:"Wer antwortet in diesem Austausch? (optional)",
+  unknown:"Noch unklar", active:"Ein aktuell genutzter KI-Assistent", retired:"Ein nicht mehr genutztes Tool", human:"Eine Person ohne KI-Unterstützung",
+  contextHint:"Diese Auswahl betrifft nur den Vorschlag zum Dialogassistenten. Andere Themen bleiben verfügbar.",
   edit:"Vorgeschlagene Themen anpassen", scope:"Ihre Auswahl ändert nur die Vorbereitungsfragen. Sie hat keinen Einfluss auf die Bewertung.",
   topics:["Dialogassistent","Erstellung von Inhalten","Personalgewinnung und Beschäftigung"], reset:"Vorschläge wiederherstellen",
   title:"Beschreiben Sie Ihren KI-Einsatz zur Vorbereitung",
@@ -53,17 +62,46 @@ export default function Preparation({locale}:{locale:Locale}) {
  const t=copy[locale];
  const [draft,setDraft]=useState("");
  const [matches,setMatches]=useState<number[]|null>(null);
+ const [context,setContext]=useState("unknown");
+ const detected=preparationTopics(draft);
+ function editDraft(value:string) {
+  setDraft(value);
+  setContext("unknown");
+  setMatches(null);
+ }
+ function suggest() {
+  setMatches(context==="human" || context==="retired"
+    ? detected.filter(index=>index!==0) : detected);
+ }
  return <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-[#243E5A]">
   <summary className="cursor-pointer font-semibold leading-6">{t.title}</summary>
   <label className="mt-3 block" htmlFor="usage-note">{t.hint}</label>
   <textarea id="usage-note" aria-label={t.title} rows={3} maxLength={500}
     autoComplete="off" spellCheck={false} placeholder={t.example}
     className="mt-3 block w-full rounded-lg border border-slate-300 bg-white p-3"
-    value={draft} onChange={e=>{setDraft(e.target.value);setMatches(null);}} />
+    value={draft} onChange={e=>editDraft(e.target.value)} />
+  {detected.includes(0) && <div className="mt-4">
+   <label htmlFor="usage-context" className="block font-semibold">{t.context}</label>
+   <select id="usage-context" aria-describedby="usage-context-hint" value={context}
+    className="mt-2 min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white p-2"
+    onChange={event=>{
+     const value=event.target.value;
+     setContext(value);
+     // Keep any manual changes to content or employment topics.
+     setMatches(previous=>previous===null ? null :
+      (value==="human" || value==="retired" ? [] : [0]).concat(previous.filter(i=>i!==0)));
+    }}>
+    <option value="unknown">{t.unknown}</option>
+    <option value="active">{t.active}</option>
+    <option value="retired">{t.retired}</option>
+    <option value="human">{t.human}</option>
+   </select>
+   <p id="usage-context-hint" className="mt-2 text-slate-600">{t.contextHint}</p>
+  </div>}
   <div className="mt-3 flex flex-wrap gap-3">
-   <button id="usage-suggest" type="button" disabled={!draft.trim()} onClick={()=>setMatches(preparationTopics(draft))}
+   <button id="usage-suggest" type="button" disabled={!draft.trim()} onClick={suggest}
     className="min-h-11 rounded-lg bg-[#243E5A] px-4 font-semibold text-white disabled:opacity-50">{matches===null?t.action:t.reset}</button>
-   <button id="usage-clear" type="button" onClick={()=>{setDraft("");setMatches(null);}}
+   <button id="usage-clear" type="button" onClick={()=>editDraft("")}
     className="min-h-11 px-2 underline">{t.clear}</button>
   </div>
   {matches!==null && <fieldset id="usage-topics" className="mt-5 min-w-0">

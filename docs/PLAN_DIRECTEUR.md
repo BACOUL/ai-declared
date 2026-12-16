@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : aide trilingue pour CV, exclusions et assistants humains (section 38). Étape 05 ouverte pour les services réels.
+- Dernière livraison : clarification facultative du rôle de l’assistant FR/EN/DE (section 39). Prochain lot sur le registre privé et les comptes de test de l’étape 05.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -346,3 +346,23 @@ Aucun changement des réponses, du moteur juridique ou des données conservées.
   multiplier les exceptions lexicales : permettre de distinguer usage actuel,
   usage abandonné et intervention humaine avant de suggérer les thèmes.
   Garder les corrections manuelles et la séparation stricte du questionnaire.
+
+## 39. Clarification facultative dans la préparation — 16/12/2026
+
+Sept contrôles réussis sur le parent 5a2b011, dont la [recette navigateur](https://github.com/BACOUL/ai-declared/actions/runs/49827069212).
+Lorsqu'un assistant est repéré, le visiteur peut préciser s'il s'agit d'une personne
+sans IA, d'un outil en service ou d'un outil abandonné. Le choix reste facultatif
+et local. Il ajuste seulement la suggestion conversationnelle. Les corrections
+manuelles sur les autres thèmes sont conservées. Modifier ou effacer la note
+réinitialise la précision. Aucune réponse au questionnaire n'est modifiée.
+
+Les 102 tests locaux passent. La détection sans précision reste à 18/24 sur le jeu
+distinct. Six scénarios de clarification assistée sont ajoutés au test navigateur,
+avec contrôle des usages multiples, des changements de langue, de la remise à zéro
+et de l'absence de POST. Vérifier la CI du lot. Les choix du visiteur ne sont pas
+comptabilisés comme des prédictions automatiques.
+
+Suite étape 05 : utiliser les versions déjà enregistrées en base jetable pour tester
+une première lecture d'historique par compte fictif, limitée aux organisations
+du membre, avec tri, pagination et retrait d'accès. Préparer l'espace client
+sans secrets ni raccordement à un fournisseur d'identité réel.

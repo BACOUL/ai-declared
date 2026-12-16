@@ -100,6 +100,41 @@ try{
  }
  const topics=journey.locator("#usage-topics input");
  const prompts=journey.locator("#usage-prompts");
+ const clarification=journey.locator("#usage-context");
+ for(const [lang,human,retired] of [
+  ["fr","L’assistant est une personne.","Le chatbot n’est plus utilisé."],
+  ["en","The assistant is a person.","The chatbot is no longer used."],
+  ["de","Der Assistent ist ein Mensch.","Der Chatbot wird nicht mehr verwendet."]
+ ]){
+  await journey.locator("#diagnostic-language").selectOption(lang);
+  for(const [value,note] of [["human",human],["retired",retired]]){
+   await journey.locator("#usage-note").fill(note);
+   assert.equal(await clarification.inputValue(),"unknown");
+   await clarification.selectOption(value);
+   await journey.locator("#usage-suggest").click();
+   assert.equal(await topics.nth(0).isChecked(),false);
+   assert.equal(await prompts.locator("li").count(),1);
+   await topics.nth(2).check();
+   await clarification.selectOption("active");
+   assert.equal(await topics.nth(0).isChecked(),true);
+   assert.equal(await topics.nth(2).isChecked(),true);
+   await clarification.selectOption(value);
+   assert.equal(await topics.nth(2).isChecked(),true);
+   await journey.locator("#usage-suggest").click();
+   assert.equal(await topics.nth(0).isChecked(),false);
+   assert.equal(await topics.nth(2).isChecked(),false);
+   assert.equal(await journey.locator('input[type="radio"]:checked').count(),0);
+  }
+ }
+ await journey.locator("#usage-note").fill("Chatbot, images, CV");
+ await clarification.selectOption("human");
+ await journey.locator("#usage-suggest").click();
+ await journey.locator("#diagnostic-language").selectOption("fr");
+ assert.equal(await clarification.inputValue(),"human");
+ assert.equal(await prompts.locator("li").count(),2);
+ assert.equal(await topics.nth(0).isChecked(),false);
+ await journey.locator("#usage-clear").click();
+ assert.equal(await clarification.count(),0);
  await journey.locator("#usage-note").fill("Chatbot");
  await journey.locator("#usage-suggest").click();
  assert.equal(await topics.count(),3);
