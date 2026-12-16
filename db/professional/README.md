@@ -100,3 +100,19 @@ avec ses permissions. Les deux essais vérifient aussi les restrictions du sché
 les politiques de ligne forcées et l'absence de lecture sans identité. Le conteneur
 est supprimé à la sortie. Ces tests excluent les identités réelles, les secrets,
 les fichiers clients et les paramètres d'un hébergeur.
+
+### Historique privé sur base jetable
+
+Après 003, appliquer `004_version_history.sql` avant de créer la sauvegarde.
+Sous le rôle `authenticated`, appeler `ad_professional.version_history(org, system_id, avant, taille)`.
+La première page utilise un curseur NULL. Pour continuer, transmettre le dernier
+numéro reçu avec la même organisation et le même système. Le curseur est exclusif.
+La taille vaut 20 par défaut et doit être comprise entre 1 et 50. Une taille
+invalide ou un curseur non positif produit SQLSTATE 22023. Une page vide termine
+la lecture sans distinguer une cible absente d'une cible inaccessible.
+
+La fonction utilise les droits et les politiques de ligne de l'appelant. La limite
+borne cette fonction uniquement, le rôle conserve sa lecture directe sous RLS.
+Aucune exposition à la Data API. Après restauration dans `ad_restore_test`,
+exécuter `test_version_history.sql` avec arrêt sur erreur. L'ajout intermédiaire
+et le retrait d'adhésion sont annulés à la fin du test.

@@ -60,6 +60,7 @@ jobs:
             -f db/professional/002_append_version.sql \
             -f db/professional/test_append_version.sql \
             -f db/professional/003_lock_version_scope.sql \
+            -f db/professional/004_version_history.sql \
             -f db/professional/test_private_read_model.sql \
             -f db/professional/test_append_version.sql
       - name: Restaurer le registre fictif et vérifier les droits
@@ -79,6 +80,7 @@ jobs:
           done
           diff -u "$RUNNER_TEMP/ad_backup_fixture.jsonl" "$RUNNER_TEMP/ad_restore_test.jsonl"
           psql -X -v ON_ERROR_STOP=1 -d ad_restore_test -f db/professional/test_restore.sql
+          psql -X -v ON_ERROR_STOP=1 -d ad_restore_test -f db/professional/test_version_history.sql
       - name: Recréer les rôles et restaurer sur une instance vierge
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
