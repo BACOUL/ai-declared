@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : correction de deux dépendances indirectes de développement (section 35). Restauration vérifiée en CI. Étape 05 ouverte, corpus trilingue à suivre.
+- Dernière livraison : préparation du diagnostic sur 66 exemples FR/EN/DE (section 36). L’étape 05 reste ouverte pour les services réels. Priorités de la section 32 maintenues.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -296,3 +296,15 @@ Deux entrées du verrou npm corrigées, de 6.3.1 à 6.3.2 et de 7.7.4 à 7.8.6.
 Versions directes et exigences de contrôle inchangées. Simulation npm ci réussie
 et audit complet local à zéro alerte. Vérifier la CI du correctif avant de reprendre
 le corpus FR/EN/DE prévu en section 33.
+
+## 36. Aide au diagnostic et négations — 16/12/2026
+
+Les sept contrôles du parent 37a68c7 ont réussi, y compris [l'audit](https://github.com/BACOUL/ai-declared/actions/runs/49706618785).
+Le registre versionné et ses restaurations en base jetable sont déjà testés.
+Suite indépendante des services réels conformément aux sections 32 et 33.
+
+- 22 situations fictives déclinées dans les trois langues. Comparaison exacte des thèmes proposés avant la question générale de repli.
+- Mesure locale sur le même corpus de développement avec Node. Avant correction, 10/22 FR, 10/22 EN, 11/22 DE. Après correction, 22/22 dans chaque langue. Ces exemples ont servi à ajuster les règles et ne mesurent pas la précision en conditions réelles.
+- Les règles locales conservent les thèmes positifs avant une négation simple et reprennent après un contraste explicite. Limites connues pour les coordinations, la négation après le nom et les hypothèses. Aucune présélection ni modification de l'orientation réglementaire.
+- Rejouer avec `node --test tests/preparation.test.mjs`. Vérifier le workflow navigateur qui couvre aussi les trois langues dans l'interface.
+- Suite locale : permettre de retirer une suggestion erronée et de préciser un usage manquant, sans recopier la note dans le dossier. Évaluer séparément les formulations inédites et ambiguës.

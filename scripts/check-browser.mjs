@@ -85,7 +85,8 @@ try{
  await journey.locator("details:has(#usage-note) summary").click();
  for(const [lang,note,count,word] of [
   ["fr","Chatbot et images",2,"assistant"],["de","Bewerbung",1,"Bewerber"],
-  ["en","unknown",1,"task"],["fr","recrutement",1,"candidats"]
+  ["fr","Chatbot sans images",1,"assistant"],["en","No chatbot",1,"task"],
+  ["de","Kein Chatbot, aber Bilder",1,"Inhalte"],["en","unknown",1,"task"],["fr","recrutement",1,"candidats"]
  ]){
   await journey.locator("#diagnostic-language").selectOption(lang);
   await journey.locator("#usage-note").fill(note);

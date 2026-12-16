@@ -1,6 +1,7 @@
 "use client";
 
 import {useState} from "react";
+import {preparationTopics} from "../_lib/preparation-topics.mjs";
 import type {Locale} from "../_lib/intake-locales.mjs";
 
 const copy = {
@@ -42,18 +43,11 @@ const copy = {
  }
 };
 
-const topics = [
- /chat[ -]?bot|assistant|assistent|conversational|dialogsystem/,
- /image|photo|video|audio|deepfake|contenu|content|inhalt|bild|stimme/,
- /recrut|recruit|candidat|applicant|hiring|employee|salarie|bewerb|personalentscheid|beschaftigt/
-];
-
 export default function Preparation({locale}:{locale:Locale}) {
  const t=copy[locale];
  const [draft,setDraft]=useState("");
  const [shown,setShown]=useState(false);
- const normalized=draft.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
- const matches=topics.flatMap((pattern,i)=>pattern.test(normalized)?[i]:[]);
+ const matches=shown?preparationTopics(draft):[];
  return <details className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-[#243E5A]">
   <summary className="cursor-pointer font-semibold leading-6">{t.title}</summary>
   <label className="mt-3 block" htmlFor="usage-note">{t.hint}</label>

@@ -17,6 +17,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node --test tests/preparation.test.mjs
       - run: npm run build
       - name: Installer Playwright dans un répertoire isolé
         run: npm install --prefix "$RUNNER_TEMP/ad-browser" --no-audit --no-fund --save-exact playwright@1.58.2
