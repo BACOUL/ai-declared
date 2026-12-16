@@ -2,12 +2,14 @@
 // Run manually to measure limitations. No regulatory labels are inferred.
 import {preparationTopics} from "../app/_lib/preparation-topics.mjs";
 const examples=[
- [[1],"Des vidéos, le chatbot est exclu.","We make videos. A chatbot is ruled out.","Wir drehen Videos. Chatbots sind ausgeschlossen."],
- [[0],"Le chatbot répond sans produire de contenus.","Our chatbot replies without creating content.","Der Chatbot antwortet ohne Inhalte zu erstellen."],
- [[2],"Nous classons les CV reçus.","We rank résumés.","Wir sortieren Lebensläufe."],
- [[],"L’assistant humain prépare les dossiers.","A human assistant files the forms.","Ein menschlicher Assistent sortiert die Akten."],
- [[0,2],"Un assistant aide les candidats.","An assistant helps applicants.","Ein Assistent unterstützt Bewerber."],
- [[1],"Création de vidéos sans recrutement.","Video creation without hiring.","Videos ohne Personalentscheidungen."]
+ [[2],"Lecture automatique du curriculum vitae.","We screen a resume.","Wir prüfen den Lebenslauf."],
+ [[1],"Une assistante humaine relit les contenus.","A human assistant checks the generated audio.","Menschliche Assistenten prüfen die Videos."],
+ [[0],"Les images sont exclues, notre assistant répond.","Images are excluded, our assistant answers.","Bilder sind ausgeschlossen. Unser Assistent antwortet."],
+ [[],"L’assistant est une personne.","The assistant is a person.","Der Assistent ist ein Mensch."],
+ [[0,2],"Le chatbot aide à trier des CV.","The chatbot helps us review resumes.","Der Chatbot sortiert Lebensläufe."],
+ [[1],"Les vidéos sont produites en interne, aucun recrutement.","We create videos internally, no hiring.","Wir erstellen Videos intern, keine Bewerbungen."],
+ [[],"Le chatbot n’est plus utilisé.","The chatbot is no longer used.","Der Chatbot wird nicht mehr verwendet."],
+ [[2],"Analyse de dossiers de candidature.","We shortlist applicants.","Wir prüfen Bewerbungsunterlagen."]
 ];
 for(const [i,lang] of ["fr","en","de"].entries()){
  let exact=0;

@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : correction manuelle des thèmes de préparation FR/EN/DE (section 37). Étape 05 ouverte pour les services réels.
+- Dernière livraison : aide trilingue pour CV, exclusions et assistants humains (section 38). Étape 05 ouverte pour les services réels.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -327,3 +327,22 @@ l'effacement et l'absence de présélection ou d'envoi POST.
 
 Suite locale : traiter les trois familles d'erreurs, convertir les cas utilisés pour
 les corrections en tests de régression et mesurer sur un nouveau jeu distinct.
+
+## 38. Suggestions locales et évaluation distincte — 16/12/2026
+
+Sept contrôles réussis sur le parent 6e1ef5a, dont la [recette navigateur](https://github.com/BACOUL/ai-declared/actions/runs/49781481186).
+Les règles de préparation reconnaissent les CV et plusieurs mentions explicites
+d'assistants humains ou d'usages exclus. Un autre usage positif reste possible.
+Aucun changement des réponses, du moteur juridique ou des données conservées.
+
+- `node --test tests/preparation.test.mjs` réussit sur 102 cas locaux, dont les
+  18 formulations de l'évaluation précédente, désormais intégrées aux régressions.
+- `node tests/evaluate-preparation.mjs` compare les thèmes exacts de huit nouvelles
+  situations fictives traduites. Sur ces mêmes 24 formulations, le parent obtient
+  6/24 et ce lot 18/24 (6/8 par langue). Cet échantillon ciblé ne mesure pas
+  la performance en clientèle. Les six erreurs portent sur un assistant décrit
+  indirectement comme une personne et un chatbot dont l'usage a cessé.
+- Vérifier la CI du lot. Suite locale proposée pour traiter ces ambiguïtés sans
+  multiplier les exceptions lexicales : permettre de distinguer usage actuel,
+  usage abandonné et intervention humaine avant de suggérer les thèmes.
+  Garder les corrections manuelles et la séparation stricte du questionnaire.
