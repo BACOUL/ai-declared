@@ -1,0 +1,97 @@
+name: AI-Declared — registre PostgreSQL de test
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'db/**'
+      - 'app/_lib/registry.mjs'
+      - 'app/_lib/demo-registry.mjs'
+      - 'tests/demo-registry.test.mjs'
+      - 'app/_lib/stripe-test.mjs'
+      - 'app/_lib/test-orders.mjs'
+      - 'tests/registry.test.mjs'
+      - 'tests/stripe-test.test.mjs'
+      - '.github/workflows/registry-test.yml'
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ad_test
+          POSTGRES_PASSWORD: ad_test_local_only
+          POSTGRES_DB: ad_registry_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ad_test -d ad_registry_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: ad_test
+      PGPASSWORD: ad_test_local_only
+      PGDATABASE: ad_registry_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tests adaptateur
+        run: node --test tests/registry.test.mjs tests/stripe-test.test.mjs tests/demo-registry.test.mjs
+      - name: Client PostgreSQL
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+      - name: Migration base éphémère
+        run: psql -v ON_ERROR_STOP=1 -f db/001_registry.sql -f db/002_test_checkout.sql -f db/003_demo_registry.sql
+      - name: Vérifier intégrité, idempotence, révocation, confidentialité
+        run: psql -v ON_ERROR_STOP=1 -f db/test_registry.sql -f db/test_checkout.sql -f db/test_demo_registry.sql
+      - name: Vérifier la séparation du registre privé Professional
+        run: |
+          createdb ad_professional_test
+          psql --dbname=ad_professional_test -v ON_ERROR_STOP=1 \
+            -f db/professional/test_bootstrap.sql \
+            -f db/professional/001_private_read_model.sql \
+            -f db/professional/test_private_read_model.sql \
+            -f db/professional/002_append_version.sql \
+            -f db/professional/test_append_version.sql \
+            -f db/professional/003_lock_version_scope.sql \
+            -f db/professional/004_version_history.sql \
+            -f db/professional/test_private_read_model.sql \
+            -f db/professional/test_append_version.sql
+      - name: Restaurer le registre fictif et vérifier les droits
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          createdb -T ad_professional_test ad_backup_fixture
+          createdb -T template0 ad_restore_test
+          psql -X -v ON_ERROR_STOP=1 -d ad_backup_fixture -f db/professional/test_backup_seed.sql
+          docker exec "$PG_CONTAINER" pg_dump -U ad_test -Fc ad_backup_fixture |
+            docker exec -i "$PG_CONTAINER" pg_restore -U ad_test --single-transaction -d ad_restore_test
+          query='select row_to_json(v) from ad_professional.assessment_versions v order by organization_id,system_id,version_number'
+          for db in ad_backup_fixture ad_restore_test; do
+            psql -XAt -v ON_ERROR_STOP=1 -d "$db" -c "$query" > "$RUNNER_TEMP/$db.jsonl"
+          done
+          diff -u "$RUNNER_TEMP/ad_backup_fixture.jsonl" "$RUNNER_TEMP/ad_restore_test.jsonl"
+          psql -X -v ON_ERROR_STOP=1 -d ad_restore_test -f db/professional/test_restore.sql
+          psql -X -v ON_ERROR_STOP=1 -d ad_restore_test -f db/professional/test_version_history.sql
+      - name: Recréer les rôles et restaurer sur une instance vierge
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: bash db/professional/test_fresh_restore.sh
+      - name: Tester la sélection par compte et les accès simultanés sur PostgreSQL jetable
+        env:
+          PGDATABASE: ad_professional_test
+        run: |
+          work=$(mktemp -d)
+          npm install --prefix "$work" --ignore-scripts --no-fund --no-audit pg@8.23.1
+          cp db/professional/{test_concurrency,account_history,test_account_history,test_account_pg}.mjs "$work/"
+          PGDATABASE=ad_restore_test node "$work/test_account_pg.mjs"
+          node "$work/test_concurrency.mjs"

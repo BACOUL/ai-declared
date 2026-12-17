@@ -1,65 +1,18 @@
-import Image from "next/image";
-
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+import Link from "next/link";
+import Hero from "./_components/Hero";
+import UseCaseDecisionTable from "./_components/UseCaseDecisionTable";
+import HowItWorks from "./_components/HowItWorks";
+import FAQ from "./_components/FAQ";
+const useCases=[{eyebrow:"PME & entreprises",title:"Vous utilisez des outils IA",text:"Identifiez les usages qui méritent une documentation, les responsabilités et les informations à préparer.",href:"/fr/diagnostic"},{eyebrow:"Éditeurs & agences",title:"Vous proposez un système IA",text:"Structurez les informations sur le système, les situations de transparence et les mesures déclarées.",href:"/fr/reglementation"},{eyebrow:"Achats & partenaires",title:"On vous demande des justificatifs",text:"Découvrez un format de déclaration partageable, à faire accepter par votre destinataire.",href:"/fr/product"}];
+const deliverables=[["01","Une déclaration principale","Deux pages conçues pour présenter un système, son contexte, les responsabilités et les mesures déclarées."],["02","Une annexe opérationnelle","Les réponses déterminantes, les actions à examiner, les références et les éléments justificatifs à documenter."],["03","Une vérification documentaire","Une référence, un QR et une empreinte de fichier pour vérifier l’exemplaire enregistré. Dispositif encore en test local."]];
+export default function Home(){
+ return <main id="main-content"><Hero/>
+ <section aria-label="Fondements du service" className="border-y border-slate-200 bg-white"><div className="mx-auto grid max-w-7xl gap-5 px-6 py-5 sm:grid-cols-3 md:px-8">{[["Cadre européen","Règlement (UE) 2024/1689"],["Approche transparente","Sources et limites explicites"],["Conception documentaire","Déclaration et annexe distinctes"]].map(([t,d])=><div key={t} className="border-l-2 border-[#5F86B3] pl-4"><p className="text-sm font-bold text-[#243E5A]">{t}</p><p className="mt-1 text-xs text-slate-600">{d}</p></div>)}</div></section>
+ <section className="mx-auto max-w-7xl px-6 py-10 md:px-8 md:py-16"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#476A91]">Pour qui ?</p><h2 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-[#243E5A] md:text-4xl">Une réponse documentaire adaptée à votre usage de l’IA</h2><div className="mt-8 grid gap-5 lg:grid-cols-3">{useCases.map(c=><article key={c.title} className="flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm"><p className="text-xs font-bold uppercase tracking-wide text-[#476A91]">{c.eyebrow}</p><h3 className="mt-4 text-xl font-bold text-[#243E5A]">{c.title}</h3><p className="mt-3 flex-1 leading-7 text-slate-600">{c.text}</p><Link href={c.href} className="mt-5 inline-block font-semibold text-[#243E5A] underline underline-offset-4">En savoir plus →</Link></article>)}</div></section>
+ <section id="document" className="border-y border-slate-200 bg-[#F8FAFC]"><div className="mx-auto max-w-7xl px-6 py-10 md:px-8 md:py-16"><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#476A91]">Le produit</p><h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#243E5A] md:text-4xl">Un document clair. Des informations structurées.</h2><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600">La déclaration AI-Declared est conçue pour faciliter la transmission d’informations aux clients et partenaires, sans confondre documentation et certification.</p><div className="mt-8 grid gap-4 md:grid-cols-3">{deliverables.map(([n,t,d])=><article key={n} className="rounded-xl border border-slate-200 bg-white p-6"><span className="text-sm font-bold text-[#476A91]">{n}</span><h3 className="mt-3 text-xl font-bold text-[#243E5A]">{t}</h3><p className="mt-3 leading-7 text-slate-600">{d}</p></article>)}</div><div className="mt-7 flex flex-wrap items-center gap-4"><Link href="/fr/product" className="rounded-lg bg-[#243E5A] px-5 py-3 font-semibold text-white">Voir le contenu du document</Link><a href="/specimens/dossier-exemple.pdf" download className="font-semibold text-[#243E5A] underline">Télécharger le spécimen PDF</a></div></div></section>
+ <HowItWorks/>
+ <UseCaseDecisionTable/>
+ <section className="mx-auto max-w-7xl px-6 py-12 md:px-8 md:py-16"><div className="grid gap-8 rounded-2xl bg-[#243E5A] p-7 text-white md:grid-cols-[1fr_auto] md:items-center md:p-10"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#D3E2F2]">La confiance par la transparence</p><h2 className="mt-3 text-2xl font-extrabold md:text-3xl">Des sources vérifiables. Des limites clairement établies.</h2><p className="mt-4 max-w-3xl leading-7 text-[#E4EDF6]">Notre diagnostic s’appuie sur un référentiel versionné et oriente les situations complexes vers un examen spécialisé. La déclaration reste volontaire et déclarative : elle ne remplace ni les obligations légales ni un audit.</p></div><Link href="/fr/methodologie" className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-3 font-semibold text-[#243E5A]">Notre méthodologie →</Link></div></section>
+ <FAQ/>
+ <section className="border-t border-slate-200 bg-[#F8FAFC] px-6 py-14 text-center"><h2 className="text-3xl font-extrabold text-[#243E5A]">Commencez par comprendre votre situation</h2><p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-600">Explorez le diagnostic gratuit avant toute future commande. La plateforme est en prévisualisation ; aucune délivrance commerciale n’est ouverte.</p><Link href="/fr/diagnostic" className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-lg bg-[#243E5A] px-6 py-3 font-semibold text-white">Démarrer le diagnostic gratuit →</Link><p className="mt-5 text-sm text-slate-600"><Link href="/fr/pricing" className="underline">Offre et disponibilité</Link> · <Link href="/fr/privacy" className="underline">Confidentialité</Link></p></section></main>;
 }

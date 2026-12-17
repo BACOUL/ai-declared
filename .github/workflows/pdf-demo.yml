@@ -1,0 +1,56 @@
+name: AI-Declared — PDF de démonstration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/_lib/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'public/logo.png'
+      - '.github/workflows/pdf-demo.yml'
+permissions:
+  contents: read
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tests du générateur et du moteur
+        run: node --test tests/document-renderer.test.mjs tests/regulatory.test.mjs tests/measures.test.mjs tests/evidence-guidance.test.mjs tests/identity.test.mjs tests/verification.test.mjs tests/demo-issuance.test.mjs
+      - name: Installer qrencode et poppler
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq qrencode poppler-utils
+      - name: Générer le PDF fictif
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          node scripts/render-demo-pdf.mjs
+          node --test tests/local-issuance.test.mjs
+      - name: Vérifier pagination et texte
+        run: |
+          pdf=artifacts/ai-declared/dossier-exemple.pdf
+          actual=$(pdfinfo "$pdf" | awk '/^Pages:/{print $2}')
+          expected=$(node -p "require('./artifacts/ai-declared/metadata.json').expectedPages")
+          echo "Document principal : $actual pages, $expected attendues"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {digestPdf} from "./app/_lib/verification.mjs"; const p="artifacts/ai-declared/"; if(digestPdf(readFileSync(p+"dossier-exemple.pdf"))!==JSON.parse(readFileSync(p+"verification-demo.json")).sha256)process.exit(1);'
+          pdftoppm -r 120 -png "$pdf" artifacts/ai-declared/page
+          test "$actual" = "$expected"
+          pdftotext "$pdf" artifacts/ai-declared/dossier-exemple.txt
+          grep -q 'EXEMPLE NON VALABLE' artifacts/ai-declared/dossier-exemple.txt
+          grep -q '2026-12-02' artifacts/ai-declared/dossier-exemple.txt
+          annex=artifacts/ai-declared/annexe-exemple.pdf
+          annex_actual=$(pdfinfo "$annex" | awk '/^Pages:/{print $2}')
+          annex_expected=$(node -p "require('./artifacts/ai-declared/metadata.json').expectedAnnexPages")
+          echo "Annexe : $annex_actual pages, $annex_expected attendues"
+          test "$annex_actual" = "$annex_expected"
+      - name: Préparer les deux spécimens publics fictifs pour intégration au dépôt
+        run: |
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";for(const name of ["dossier-exemple.pdf","annexe-exemple.pdf"]){const bytes=readFileSync("artifacts/ai-declared/"+name);if(bytes.length>1000000||bytes.subarray(0,5).toString()!=="%PDF-")throw Error("Spécimen invalide");console.log("AD_PUBLIC_PDF_BEGIN "+name+" "+bytes.length+" "+createHash("sha256").update(bytes).digest("hex"));const data=bytes.toString("base64");for(let i=0;i<data.length;i+=4000)console.log("AD_PUBLIC_PDF_CHUNK "+data.slice(i,i+4000));console.log("AD_PUBLIC_PDF_END "+name);}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-declared-pdf-demo
+          path: artifacts/ai-declared/
+          retention-days: 7
