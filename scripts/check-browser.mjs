@@ -37,6 +37,24 @@ try{
     assert.match(await pro.innerText(),/19,90.*par mois/);
     assert.match(await pro.innerText(),/Tarif proposé, à valider/);
     assert.equal(await pro.locator("button,a,form").count(),0);
+    const preview=page.locator('[aria-labelledby="history-title"]');
+    const language=preview.locator("select").first(), system=preview.locator("select").last();
+    const dates=()=>preview.locator("time").evaluateAll(nodes=>nodes.map(n=>n.dateTime));
+    for(const [lang,archive,empty] of [["fr","Archivé","Aucune version"],["en","Archived","No versions"],["de","Archiviert","Für dieses System"]]){
+     await language.selectOption(lang);
+     await page.locator('[aria-labelledby="history-title"][lang="'+lang+'"]').waitFor();
+     assert.deepEqual(await dates(),["2026-12-15","2026-12-08"]);
+     await preview.getByRole("button").click();
+     assert.deepEqual(await dates(),["2026-12-15","2026-12-08","2026-12-01"]);
+     await system.selectOption("1");
+     await preview.getByText(archive,{exact:true}).waitFor();
+     assert.deepEqual(await dates(),["2026-11-18"]);
+     await system.selectOption("2");
+     await preview.getByText(empty).waitFor();
+     assert.deepEqual(await dates(),[]);
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+     await system.selectOption("0");
+    }
     assert.match(await page.locator('[data-plan="essential"]').innerText(),/89 € HT.*achat unique/);
    }
   }
