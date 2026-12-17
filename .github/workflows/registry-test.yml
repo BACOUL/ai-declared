@@ -86,11 +86,12 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         shell: bash
         run: bash db/professional/test_fresh_restore.sh
-      - name: Tester les accès simultanés sur PostgreSQL jetable
+      - name: Tester la sélection par compte et les accès simultanés sur PostgreSQL jetable
         env:
           PGDATABASE: ad_professional_test
         run: |
           work=$(mktemp -d)
           npm install --prefix "$work" --ignore-scripts --no-fund --no-audit pg@8.23.1
-          cp db/professional/test_concurrency.mjs "$work/"
+          cp db/professional/{test_concurrency,account_history,test_account_history,test_account_pg}.mjs "$work/"
+          PGDATABASE=ad_restore_test node "$work/test_account_pg.mjs"
           node "$work/test_concurrency.mjs"

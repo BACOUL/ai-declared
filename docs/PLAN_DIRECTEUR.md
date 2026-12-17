@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : historique privé paginé sur base jetable (section 40). Suite de l’étape 05 avec le sélecteur de systèmes du compte fictif.
+- Dernière livraison : sélection des systèmes du compte fictif et navigation dans l’historique (section 41). Suite de l’étape 05 avec la prévisualisation FR/EN/DE.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -385,3 +385,21 @@ en CI. Aucun compte réel, déploiement, service externe ou paiement activé.
 Suite de l'étape 05 — préparer la sélection des systèmes accessibles au compte
 fictif, y compris deux organisations pour un même membre. Vérifier la remise à
 zéro du curseur au changement de système et le cas d'un compte sans adhésion.
+
+## 41. Sélection des systèmes du compte fictif — 17/12/2026
+
+Les sept workflows de la PR #1 sur `dee4898` ont réussi, dont [le registre](https://github.com/BACOUL/ai-declared/actions/runs/49927278679).
+L'adaptateur de test liste les systèmes visibles sous RLS et utilise la lecture
+de la migration 004. Les archives restent consultables et signalées comme telles.
+Le curseur privé dépend du couple organisation et système.
+
+Test local réussi sur PGlite 0.6.3 avec les migrations 001 à 004 et les données
+fictives. Le scénario couvre un compte sans adhésion, deux organisations avec un
+identifiant de système commun, le changement de système, FR/EN/DE, la fin de
+liste et le retrait d'accès. Le test SQL d'historique repasse après annulation.
+La CI exécute ce scénario sur PostgreSQL restauré. Aucune connexion réelle.
+
+Suite de l'étape 05 — préparer la prévisualisation du sélecteur en FR/EN/DE
+avec données fictives locales, états vide et archivé, et effacement des lignes
+précédentes au changement de sélection. Conserver le registre privé hors des
+routes publiques.

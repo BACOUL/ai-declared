@@ -116,3 +116,17 @@ borne cette fonction uniquement, le rôle conserve sa lecture directe sous RLS.
 Aucune exposition à la Data API. Après restauration dans `ad_restore_test`,
 exécuter `test_version_history.sql` avec arrêt sur erreur. L'ajout intermédiaire
 et le retrait d'adhésion sont annulés à la fin du test.
+
+### Sélecteur de systèmes du compte fictif
+
+Créer un lecteur `accountHistory(client)` par transaction de test sous le rôle
+`authenticated`. Ne jamais le partager entre sessions. Appeler `systems()` pour
+obtenir les systèmes visibles, archives comprises, puis `page(cible)` pour ouvrir
+l'historique et `page(cible, true)` pour continuer. Attendre la fin de chaque
+appel. Une autre organisation ou un autre système ramène à la première page.
+Après épuisement, rouvrir explicitement l'historique pour voir les ajouts.
+
+Le lecteur ne définit aucune identité. Seul le banc de test simule la session.
+La CI exécute `test_account_pg.mjs` sur la copie locale restaurée avant les
+essais de concurrence. Les changements d'adhésion et les archives fictives
+restent dans une transaction annulée.
