@@ -54,6 +54,15 @@ try{
      assert.deepEqual(await dates(),[]);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
      await system.selectOption("0");
+     assert.deepEqual(await preview.locator("li span").allTextContents(),["FR","EN"]);
+     const noSystems=preview.getByRole("checkbox");
+     await noSystems.check();
+     await preview.getByText(({fr:"Aucun système accessible",en:"No systems available",de:"Für dieses Konto"})[lang]).waitFor();
+     assert.equal(await preview.locator("select").count(),1);
+     assert.deepEqual(await dates(),[]);
+     assert.equal(await preview.getByRole("button").count(),0);
+     await noSystems.uncheck();
+     assert.deepEqual(await dates(),["2026-12-15","2026-12-08"]);
     }
     assert.match(await page.locator('[data-plan="essential"]').innerText(),/89 € HT.*achat unique/);
    }

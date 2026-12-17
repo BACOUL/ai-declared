@@ -20,9 +20,11 @@ export function accountHistory(client, pageSize = 20) {
     const before = continuing ? cursor.before : null;
     cursor = null;
     const {rows} = await client.query(`
-      select * from ad_professional.version_history($1, $2, $3, $4)
-      where current_user = 'authenticated'`, [org, system, before, pageSize]);
-    cursor = {org, system, done: rows.length < pageSize, before: rows.at(-1)?.version_number};
+      select version_number as "number", to_char(reference_date, 'YYYY-MM-DD') as "date",
+             upper(document_language) as "language"
+      from ad_professional.version_history($1, $2, $3, $4)
+      where current_user = 'authenticated' order by version_number desc`, [org, system, before, pageSize]);
+    cursor = {org, system, done: rows.length < pageSize, before: rows.at(-1)?.number};
     return rows;
   }
 

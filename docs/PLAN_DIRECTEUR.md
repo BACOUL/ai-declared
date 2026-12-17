@@ -7,7 +7,7 @@ Ce fichier est LA source de vérité pour le périmètre, l'ordre de travail, le
 - Socle de référence confirmé : 16a96ed6c18af241181504c0413ab67c735efcad. Sept workflows réussis sur ce SHA : compilation 46381439804 ; navigateur 46381439855 ; PDF 46381439822 ; spécimens/audit 46381439761 ; dépendances 46381439836 ; registre test 46381440143 ; worker test 46381439787. PDF 2 pages et annexe 4 pages dans le cas de référence ; 85 tests PDF/émission locale. Inspection visuelle de la première page seulement. Ces résultats ne prouvent pas la qualité de futurs commits.
 - Réellement présent : site FR de prévisualisation, questionnaire conditionnel, moteur ciblé art. 4/50, proposition 89 EUR HT, aperçu fictif dans le navigateur, PDF v0.8 généré en CI, QR de référence et guide /verify, migrations de test, worker de test, tests Stripe isolés. Le spécimen statique de la branche est synchronisé sur le modèle FR 0.8 ; aucune promotion en production. Pas de délivrance commerciale hébergée, pas de compte client réel ni abonnement ; aucune validation juridique indépendante achevée.
 - Étape en cours : 05, registre privé Professional sur base jetable. Le parcours de préparation et les quatre livrables fictifs existent en FR/EN/DE (sections 22 à 27). Site commercial et spécimens statiques encore français. Cas longs et revue indépendante ouverts.
-- Dernière livraison : aperçu local de l’historique Professional en FR/EN/DE (section 42). Étape 05 en cours.
+- Dernière livraison : champs affichables du registre et aperçu du compte sans système (section 43). Étape 05 en cours.
 
 ## 1. Vision et principes non négociables
 Un seul produit documentaire, deux modalités commerciales, une base technique. Cible : PME, agences, prestataires et éditeurs SaaS européens, avec un système et un contexte identifiés. Le diagnostic aide à comprendre les obligations et limites ; le dossier fournit des outils de mise en œuvre ; le suivi en ligne permet de les tenir à jour. Pas de promesse de conformité globale, d'audit, de certification officielle, de classement exhaustif des risques ni de contrôle de l'exactitude des réponses. Le QR, une page générale ou un PDF ne remplacent pas une mention au point d'interaction/exposition ni le marquage technique requis. Le registre de suivi général et la page publique sont des services volontaires ; ne pas les présenter comme des obligations universelles.
@@ -424,3 +424,21 @@ Suite de l’étape 05 — tester la correspondance entre les résultats du lect
 sur base jetable et les champs affichables dans l’aperçu, notamment la date
 de référence et la langue documentaire. Prévoir le cas sans système accessible.
 Garder les identifiants internes et les accès à la base hors de la page.
+
+## 43. Correspondance des versions et compte sans système — 17/12/2026
+
+Les sept workflows de la PR #1 sur `d4b42f0` ont réussi, dont [le navigateur](https://github.com/BACOUL/ai-declared/actions/runs/49997689627).
+La lecture de chaque page se limite au numéro, à la date de référence et à la
+langue du document. Le test vérifie les objets complets sous un format de date
+jour/mois/année et le fuseau UTC+14. Les identifiants restent côté lecteur.
+
+Sur `/fr/pricing`, cocher la simulation sans système masque la sélection et
+l’historique. Décocher revient à la première page. Aucun accès à la base depuis
+l’aperçu. Après correction d’une fermeture JSX, compilation du composant,
+tests React/jsdom FR/EN/DE, syntaxe du script navigateur et scénario PGlite
+avec migrations 001 à 004 réussis localement. Les contrôles PostgreSQL et
+Chromium sont intégrés à la CI.
+
+Suite de l’étape 05 — tester la perte d’accès pendant la consultation et
+l’effacement des versions déjà affichées, y compris si une réponse antérieure
+arrive en retard. Rester en simulation locale sans identité réelle.

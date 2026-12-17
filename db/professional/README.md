@@ -130,3 +130,12 @@ Le lecteur ne définit aucune identité. Seul le banc de test simule la session.
 La CI exécute `test_account_pg.mjs` sur la copie locale restaurée avant les
 essais de concurrence. Les changements d'adhésion et les archives fictives
 restent dans une transaction annulée.
+
+### Champs affichables d’une version
+
+Le lecteur de test renvoie désormais uniquement `number` (numéro de version),
+`date` (date de référence au format AAAA-MM-JJ) et `language` (FR, EN ou DE).
+La date civile est formatée dans PostgreSQL avant tout passage au pilote.
+La sélection des systèmes conserve les identifiants côté lecteur uniquement.
+Si `systems()` est vide, ne pas demander de page. Distinguer ce cas d’un système
+accessible dont l’historique est vide. L’aperçu des tarifs reste autonome.

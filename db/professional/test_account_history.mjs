@@ -16,6 +16,7 @@ export async function checkAccountHistory(client) {
     assert.deepEqual(await accountHistory(client).systems(), []);
     const empty = await login(userC);
     assert.deepEqual(await empty.systems(), []);
+    assert.deepEqual(await empty.page({organization_id: orgB, system_id: sharedId}), []);
     await client.query('reset role');
     await client.query('insert into ad_professional.memberships values ($1,$2)', [orgB,userA]);
     // Same system UUID in two organizations, and a second system in B.
@@ -33,24 +34,28 @@ export async function checkAccountHistory(client) {
     assert.equal(archive.organization_id, orgB);
     assert.equal(archive.archived, true);
     assert.equal(b.organization_id, orgB);
-    const languages = async (target, more) =>
-      (await reader.page(target, more)).map(row => row.document_language);
-    assert.deepEqual(await languages(a), ['en']);
-    assert.deepEqual(await languages(a, true), ['fr']);
-    assert.deepEqual(await languages(archive, true), ['de']);
-    assert.deepEqual(await languages(archive, true), ['en']);
-    assert.deepEqual(await languages(b, true), ['de']);
-    assert.deepEqual(await languages(b, true), []);
-    assert.deepEqual(await languages(b, true), []);
-    assert.deepEqual(await languages(b), ['de']);
-    assert.deepEqual(await languages(archive), ['de']);
+    // Exact equality rejects extra fields, including internal identifiers.
+    const first = {number: 2, date: '2026-12-07', language: 'EN'};
+    const other = {number: 1, date: '2026-12-07', language: 'DE'};
+    const latestArchive = {number: 2, date: '2026-12-17', language: 'DE'};
+    await client.query("set local datestyle = 'SQL, DMY'");
+    await client.query("set local time zone 'Pacific/Kiritimati'");
+    assert.deepEqual(await reader.page(a), [first]);
+    assert.deepEqual(await reader.page(a, true), [{number: 1, date: '2026-12-07', language: 'FR'}]);
+    assert.deepEqual(await reader.page(archive, true), [latestArchive]);
+    assert.deepEqual(await reader.page(archive, true), [{number: 1, date: '2026-12-17', language: 'EN'}]);
+    assert.deepEqual(await reader.page(b, true), [other]);
+    assert.deepEqual(await reader.page(b, true), []);
+    assert.deepEqual(await reader.page(b, true), []);
+    assert.deepEqual(await reader.page(b), [other]);
+    assert.deepEqual(await reader.page(archive), [latestArchive]);
     await client.query('reset role');
     await client.query('delete from ad_professional.memberships where organization_id=$1 and user_id=$2',
       [orgB,userA]);
     await client.query('set local role authenticated');
     assert.deepEqual(await reader.systems(), [a]);
-    assert.deepEqual(await languages(archive, true), []);
-    assert.deepEqual(await languages(a), ['en']);
+    assert.deepEqual(await reader.page(archive, true), []);
+    assert.deepEqual(await reader.page(a), [first]);
   } finally {
     await client.query('rollback');
   }
